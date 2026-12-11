@@ -18,6 +18,7 @@ import {
 } from '@skyux/modals';
 import { AdminUser } from '../../shared/models/user.model';
 import { UserService } from '../../shared/services/user.service';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 type UserView = 'list' | 'view' | 'create' | 'edit' | 'reset';
 type UserSortColumn =
@@ -38,7 +39,7 @@ function matchingPasswords(control: AbstractControl): ValidationErrors | null {
 @Component({
   standalone: true,
   selector: 'app-admin-users',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SkyAlertModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SkyAlertModule, ResourcePipe],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.scss'],
 })

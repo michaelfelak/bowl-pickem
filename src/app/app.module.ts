@@ -12,6 +12,13 @@ import { SettingsService } from './shared/services/settings.service';
 import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
 import { SecurityInterceptor } from './shared/interceptors/security.interceptor';
 import { PlatformSwitcherComponent } from './shared/components/platform-switcher.component';
+import { ResourcePipe } from './shared/pipes/resource.pipe';
+import { ResourcesService } from './shared/services/resources.service';
+import { APP_INITIALIZER } from '@angular/core';
+
+export function loadResources(resources: ResourcesService): () => Promise<void> {
+  return () => resources.load();
+}
 
 @NgModule({
   declarations: [AppComponent],
@@ -23,10 +30,17 @@ import { PlatformSwitcherComponent } from './shared/components/platform-switcher
     HttpClientModule,
     FooterComponent,
     PlatformSwitcherComponent,
+    ResourcePipe,
   ],
   providers: [
     BowlService,
     SettingsService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: loadResources,
+      deps: [ResourcesService],
+      multi: true,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: SecurityInterceptor,

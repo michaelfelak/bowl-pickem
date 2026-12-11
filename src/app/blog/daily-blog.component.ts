@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -16,7 +17,7 @@ interface ProcessedBlogEntry extends BlogEntry {
 @Component({
   standalone: true,
   selector: 'app-daily-blog',
-  imports: [CommonModule, SkyRepeaterModule],
+  imports: [CommonModule, SkyRepeaterModule, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './daily-blog.component.html',
   styleUrls: ['./daily-blog.component.scss'],

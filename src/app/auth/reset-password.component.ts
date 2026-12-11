@@ -4,11 +4,12 @@ import { AuthService } from '../shared/services/auth.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ResourcePipe],
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss']
 })

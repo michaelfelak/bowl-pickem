@@ -15,6 +15,7 @@ import {
 } from 'src/app/shared/services/bowl.model';
 import { BowlService } from 'src/app/shared/services/bowl.service';
 import { SettingsService } from 'src/app/shared/services/settings.service';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
@@ -24,6 +25,7 @@ import { SettingsService } from 'src/app/shared/services/settings.service';
     ReactiveFormsModule,
     SkyInputBoxModule,
     SkyAlertModule,
+    ResourcePipe,
   ],
   providers: [BowlService, SettingsService],
   templateUrl: './add-playoff-school.component.html',

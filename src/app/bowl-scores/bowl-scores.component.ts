@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, Input, OnInit } from '@angular/core';
 import { BowlService } from '../shared/services/bowl.service';
 import { AuthService } from '../shared/services/auth.service';
@@ -22,7 +23,7 @@ import { SchoolLogoComponent } from '../shared/school-logo/school-logo.component
 @Component({
   standalone: true,
   selector: 'app-bowl-scores',
-  imports: [CommonModule, SchoolLogoComponent],
+  imports: [CommonModule, SchoolLogoComponent, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './bowl-scores.component.html',
   styleUrls: ['./bowl-scores.component.scss'],

@@ -1,5 +1,5 @@
 <main>
-  <div *ngIf="isAdmin" class="admin-badge">ADMIN VIEW</div>
+  <div *ngIf="isAdmin" class="admin-badge">{{ 'common.adminView' | resource }}</div>
   
   <div class="flyout-header">
     <h2 class="entry-name">{{ bowlName }} Bowl</h2>
@@ -10,23 +10,23 @@
 
   <!-- Game Summary Section -->
   <div class="summary-section">
-    <h3 class="section-title">Point Distribution</h3>
+    <h3 class="section-title">{{ 'bowlPicks.pointDistribution' | resource }}</h3>
     <div class="summary-content">
       <span class="summary-stat">
-        <strong>1 Point:</strong> {{ onePointCount }}
+        <strong>{{ 'bowlPicks.onePoint' | resource }}</strong> {{ onePointCount }}
       </span>
       <span class="summary-stat">
-        <strong>3 Points:</strong> {{ threePointCount }}
+        <strong>{{ 'bowlPicks.threePoints' | resource }}</strong> {{ threePointCount }}
       </span>
       <span class="summary-stat">
-        <strong>5 Points:</strong> {{ fivePointCount }}
+        <strong>{{ 'bowlPicks.fivePoints' | resource }}</strong> {{ fivePointCount }}
       </span>
     </div>
   </div>
 
   <!-- Selection Breakdown Section -->
   <div class="summary-section">
-    <h3 class="section-title">Selection Breakdown</h3>
+    <h3 class="section-title">{{ 'bowlPicks.selectionBreakdown' | resource }}</h3>
     <div class="summary-content">
       <span class="summary-stat">
         <app-school-logo [schoolName]="team1name" [logoId]="team1logo_id"></app-school-logo>: <strong>{{ team1picks }}</strong> ({{ team1PickPercentage }}%)
@@ -61,7 +61,7 @@
       legendPosition="right">
     </app-point-breakdown-chart>
     <div *ngIf="gameHasResult" class="final-score">
-      <h3 class="section-title">Final Score</h3>
+      <h3 class="section-title">{{ 'bowlPicks.finalScore' | resource }}</h3>
       <div class="summary-content">
         <span class="summary-stat">
           <app-school-logo [schoolName]="team1name" [logoId]="team1logo_id"></app-school-logo>: <strong>{{ team1score }}</strong>
@@ -75,16 +75,16 @@
 
   <!-- Picks Table -->
   <div class="picks-section">
-    <h3 class="section-title">Entries by Current Points</h3>
+    <h3 class="section-title">{{ 'bowlPicks.entriesByPoints' | resource }}</h3>
     
     <div class="table-wrapper">
       <table class="picks-table">
         <thead>
           <tr>
-            <th class="entry-col">Entry</th>
+            <th class="entry-col">{{ 'common.entry' | resource }}</th>
             <th class="pick-col">{{ team1name }}</th>
             <th class="pick-col">{{ team2name }}</th>
-            <th class="points-col">Points</th>
+            <th class="points-col">{{ 'common.points' | resource }}</th>
           </tr>
         </thead>
         <tbody>

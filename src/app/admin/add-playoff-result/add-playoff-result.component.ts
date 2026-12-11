@@ -10,11 +10,12 @@ import { PlayoffSchool } from 'src/app/shared/services/bowl.model';
 import { BowlService } from 'src/app/shared/services/bowl.service';
 import { SettingsService } from 'src/app/shared/services/settings.service';
 import { SkyAlertModule } from '@skyux/indicators';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-add-playoff-result',
-  imports: [CommonModule, ReactiveFormsModule, SkyAlertModule],
+  imports: [CommonModule, ReactiveFormsModule, SkyAlertModule, ResourcePipe],
   providers: [BowlService, SettingsService],
   templateUrl: './add-playoff-result.component.html',
   styleUrls: ['./add-playoff-result.component.scss'],

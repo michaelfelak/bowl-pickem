@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { BowlService } from '../../shared/services/bowl.service';
 import { AuthService } from '../../shared/services/auth.service';
@@ -17,7 +18,7 @@ import * as dayjs from 'dayjs';
 @Component({
   standalone: true,
   selector: 'app-standings-flyout',
-  imports: [CommonModule, StatusIndicatorComponent, SchoolLogoComponent],
+  imports: [CommonModule, StatusIndicatorComponent, SchoolLogoComponent, ResourcePipe],
   templateUrl: './standings-flyout.component.html',
   styleUrls: ['./standings-flyout.component.scss'],
 })

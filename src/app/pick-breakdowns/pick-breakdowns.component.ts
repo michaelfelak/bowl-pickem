@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { BowlService } from '../shared/services/bowl.service';
 import { SettingsService } from '../shared/services/settings.service';
@@ -38,7 +39,7 @@ interface GameBreakdown {
 @Component({
   standalone: true,
   selector: 'app-pick-breakdowns',
-  imports: [CommonModule, PointBreakdownChartComponent],
+  imports: [CommonModule, PointBreakdownChartComponent, ResourcePipe],
   templateUrl: './pick-breakdowns.component.html',
   styleUrls: ['./pick-breakdowns.component.scss']
 })

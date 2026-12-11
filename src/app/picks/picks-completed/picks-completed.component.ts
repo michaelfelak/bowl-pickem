@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 import { Component, Input } from '@angular/core';
 import { PickModel } from '../../shared/services/bowl.model';
 import { SkyIconModule } from '@skyux/indicators';
@@ -7,7 +8,7 @@ import { SchoolLogoComponent } from '../../shared/school-logo/school-logo.compon
 @Component({
   standalone: true,
   selector: 'app-picks-completed',
-  imports: [CommonModule, SkyIconModule, SchoolLogoComponent],
+  imports: [CommonModule, SkyIconModule, SchoolLogoComponent, ResourcePipe],
   templateUrl: './picks-completed.component.html',
   styleUrls: ['./picks-completed.component.scss'],
 })

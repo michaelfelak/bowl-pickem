@@ -23,9 +23,9 @@
 
 <!-- Login Required Message -->
 <div *ngIf="!isAuthenticated" style="text-align: center; padding: 40px; background-color: #f5f5f5; margin: 20px; border-radius: 8px;">
-  <h2 style="color: #333; margin-bottom: 20px;">Login Required</h2>
+  <h2 style="color: #333; margin-bottom: 20px;">{{ 'picks.loginRequired' | resource }}</h2>
   <p style="color: #666; margin-bottom: 30px; font-size: 16px;">
-    You must be logged in to submit an entry. Please log in to continue.
+    {{ 'picks.loginRequiredMessage' | resource }}
   </p>
   <button 
     (click)="login()" 
@@ -38,28 +38,28 @@
 <!-- Picks Form (shown only when authenticated) -->
 <main *ngIf="isAuthenticated">
   <div *ngIf="!submitted">
-    <h1 class="header">Submit Entry</h1>
+    <h1 class="header">{{ 'picks.submitEntry' | resource }}</h1>
     
     <!-- Game Count Header -->
     <div class="game-count-header">
       <div class="game-count-item">
-        <span class="game-count-label">Games Picked:</span>
+        <span class="game-count-label">{{ 'picks.gamesPicked' | resource }}</span>
         <span class="game-count-value">{{ gamesPicked }}/{{ totalGames }}</span>
       </div>
       <div class="game-count-item">
-        <span class="game-count-label">3-Point Games:</span>
+        <span class="game-count-label">{{ 'picks.threePointGames' | resource }}</span>
         <span class="game-count-value" [class.error]="threePointGames > maxThreePointGames">{{ threePointGames }}/{{ maxThreePointGames }}</span>
       </div>
       <div class="game-count-item">
-        <span class="game-count-label">5-Point Games:</span>
+        <span class="game-count-label">{{ 'picks.fivePointGames' | resource }}</span>
         <span class="game-count-value" [class.error]="fivePointGames > maxFivePointGames">{{ fivePointGames }}/{{ maxFivePointGames }}</span>
       </div>
       <div class="game-count-item">
-        <span class="game-count-label">10-Point Games:</span>
+        <span class="game-count-label">{{ 'picks.tenPointGames' | resource }}</span>
         <span class="game-count-value" [class.error]="tenPointGames > maxTenPointGames">{{ tenPointGames }}/{{ maxTenPointGames }}</span>
       </div>
       <div class="game-count-item">
-        <span class="game-count-label">Total Possible Points:</span>
+        <span class="game-count-label">{{ 'picks.totalPossiblePoints' | resource }}</span>
         <span class="game-count-value" style="font-weight: bold;">{{ calculateTotalPoints() }} / {{ calculateMaxPossiblePoints() }}</span>
       </div>
     </div>
@@ -82,7 +82,7 @@
       [formGroup]="pickForm"
       style="width: 400px; margin-left: auto; margin-right: auto"
     >
-      <sky-input-box data-sky-id="input-box-first-name" labelText="Entry Name">
+      <sky-input-box data-sky-id="input-box-first-name" [labelText]="'picks.entryName' | resource">
         <input formControlName="name" spellcheck="false" type="text" />
       </sky-input-box>
       
@@ -108,14 +108,14 @@
         <col class="points-column" />
       </colgroup>
       <tr>
-        <th class="team-date">Date</th>
+        <th class="team-date">{{ 'common.date' | resource }}</th>
         <th class="team-name" style="border-left: 1px solid black">
           Bowl Game
         </th>
-        <th class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">Team 1</th>
-        <th class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">Team 2</th>
-        <th class="mobile-team-selection" colspan="2">Winner</th>
-        <th class="team-points">Points</th>
+        <th class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">{{ 'common.team1' | resource }}</th>
+        <th class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">{{ 'common.team2' | resource }}</th>
+        <th class="mobile-team-selection" colspan="2">{{ 'common.winner' | resource }}</th>
+        <th class="team-points">{{ 'common.points' | resource }}</th>
       </tr>
       <ng-container [formGroup]="pickForm">
         <ng-container formArrayName="newpicks">
@@ -125,6 +125,9 @@
             </td>
             <td class="team-name" style="border-left: 1px solid black">
               {{ pick.bowl_name }}
+              <span *ngIf="isTenPointGame(pick.bowl_name)" class="ten-point-indicator">
+                {{ 'common.tenPointLabel' | resource }}
+              </span>
             </td>
             <td class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">
               <div class="team-option">
@@ -189,14 +192,14 @@
     <!-- Championship and Champion Selection Section -->
     <form [formGroup]="pickForm" class="submit-playoff-summary">
       <div class="submit-playoff-header">
-        <h2>Championship Picks</h2>
-        <span>2 + 2 + 5 = 9 points</span>
+        <h2>{{ 'picks.championshipPicks' | resource }}</h2>
+        <span>{{ 'picks.championshipPoints' | resource }}</span>
       </div>
       <div class="submit-playoff-grid">
         <div class="submit-playoff-item">
-          <label for="playoff1-select">Championship Game: 1st Team</label>
+          <label for="playoff1-select">{{ 'picks.championshipFirstTeam' | resource }}</label>
           <select id="playoff1-select" formControlName="playoff1">
-            <option [value]="0" disabled>Select team...</option>
+            <option [value]="0" disabled>{{ 'picks.selectTeam' | resource }}</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchoolsA"
@@ -206,9 +209,9 @@
           </select>
         </div>
         <div class="submit-playoff-item">
-          <label for="playoff2-select">Championship Game: 2nd Team</label>
+          <label for="playoff2-select">{{ 'picks.championshipSecondTeam' | resource }}</label>
           <select id="playoff2-select" formControlName="playoff2">
-            <option [value]="0" disabled>Select team...</option>
+            <option [value]="0" disabled>{{ 'picks.selectTeam' | resource }}</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchoolsB"
@@ -218,9 +221,9 @@
           </select>
         </div>
         <div class="submit-playoff-item">
-          <label for="playoff-champion-select">National Champion: 5 points</label>
+          <label for="playoff-champion-select">{{ 'picks.nationalChampionPoints' | resource }}</label>
           <select id="playoff-champion-select" formControlName="champion">
-            <option [value]="0" disabled>Select champion...</option>
+            <option [value]="0" disabled>{{ 'picks.selectChampion' | resource }}</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchools"
@@ -237,15 +240,15 @@
       <!-- <h2 class="header">College Football Playoff</h2>
       <table class="center">
         <tr>
-        <th class="team-date">Date</th>
+        <th class="team-date">{{ 'common.date' | resource }}</th>
         <th class="team-name" style="border-left: 1px solid black">
           Bowl Game
         </th>
         <th class="team-check" style="border-left: 1px solid black"></th>
-        <th class="team-name">Team 1</th>
+        <th class="team-name">{{ 'common.team1' | resource }}</th>
         <th class="team-check" style="border-left: 1px solid black"></th>
-        <th class="team-name" style="border-right: 1px solid black">Team 2</th>
-        <th class="team-points">Points</th>
+        <th class="team-name" style="border-right: 1px solid black">{{ 'common.team2' | resource }}</th>
+        <th class="team-points">{{ 'common.points' | resource }}</th>
       </tr>
       <ng-container [formGroup]="playoffPickForm">
         <ng-container formArrayName="playoffPicks">
@@ -258,6 +261,9 @@
             </td>
             <td class="team-name" style="border-left: 1px solid black">
               {{ pick.bowl_name }}
+              <span *ngIf="isTenPointGame(pick.bowl_name)" class="ten-point-indicator">
+                {{ 'common.tenPointLabel' | resource }}
+              </span>
             </td>
             <td class="team-check" style="border-left: 1px solid black">
               <sky-checkbox
@@ -317,17 +323,17 @@
       <br />
       <table class="center">
         <tr>
-          <th class="team-date">Date</th>
+          <th class="team-date">{{ 'common.date' | resource }}</th>
           <th class="team-name" style="border-left: 1px solid black">
             Bowl Game
           </th>
           <th class="team-check" style="border-left: 1px solid black"></th>
-          <th class="team-name">Team 1</th>
+          <th class="team-name">{{ 'common.team1' | resource }}</th>
           <th class="team-check" style="border-left: 1px solid black"></th>
           <th class="team-name" style="border-right: 1px solid black">
             Team 2
           </th>
-          <th class="team-points">Points</th>
+          <th class="team-points">{{ 'common.points' | resource }}</th>
         </tr>
         <ng-container [formGroup]="championshipPickForm">
           <ng-container formArrayName="championshipPicks">
@@ -340,6 +346,9 @@
               </td>
               <td class="team-name" style="border-left: 1px solid black">
                 {{ pick.bowl_name }}
+                <span *ngIf="isTenPointGame(pick.bowl_name)" class="ten-point-indicator">
+                  {{ 'common.tenPointLabel' | resource }}
+                </span>
               </td>
               <td class="team-check" style="border-left: 1px solid black">
                 <sky-checkbox
@@ -405,7 +414,7 @@
       <button class="clear-action-btn submit-action-btn" (click)="clear()">
         Clear
       </button>
-      <div *ngIf="submitted">Success! Thank you for submitting your entry.</div>
+      <div *ngIf="submitted">{{ 'picks.success' | resource }}</div>
     </div>
     <br />
   </div>

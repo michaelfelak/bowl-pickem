@@ -11,11 +11,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SettingsService } from 'src/app/shared/services/settings.service';
 import { StatusIndicatorComponent } from 'src/app/shared/status-indicator/status-indicator.component';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-paid-status',
-  imports: [CommonModule, FormsModule, StatusIndicatorComponent],
+  imports: [CommonModule, FormsModule, StatusIndicatorComponent, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './paid-status.component.html',
   styleUrls: ['./paid-status.component.scss'],

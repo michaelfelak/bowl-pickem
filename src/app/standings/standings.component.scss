@@ -18,6 +18,22 @@ main {
   padding-bottom: 15px;
 }
 
+.incomplete-entry-warning {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border: 1px solid #e0a800;
+  border-radius: 6px;
+  background-color: #fff3cd;
+  color: #664d03;
+  font-weight: 600;
+  text-align: center;
+
+  a {
+    color: #014d0e;
+    text-decoration: underline;
+  }
+}
+
 .header-info {
   margin-bottom: 25px;
   padding: 15px;

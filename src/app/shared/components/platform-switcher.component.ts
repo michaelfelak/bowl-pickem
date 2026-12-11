@@ -1,17 +1,18 @@
 import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ResourcePipe } from '../pipes/resource.pipe';
 
 @Component({
   selector: 'app-platform-switcher',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ResourcePipe],
   template: `
     <div class="platform-switcher-container">
       <button
         class="platform-menu-btn"
         [class.open]="showMenu"
         (click)="toggleMenu()"
-        aria-label="Switch application"
+        [attr.aria-label]="'platform.switchApplication' | resource"
       >
         <span></span>
         <span></span>
@@ -25,7 +26,7 @@ import { CommonModule } from '@angular/common';
           (click)="closeMenu()"
         >
           <span class="app-icon">🏈</span>
-          <span class="app-name">Bowl Pick'em</span>
+          <span class="app-name">{{ 'platform.bowlPickem' | resource }}</span>
         </a>
         <div class="divider"></div>
         <a
@@ -34,7 +35,7 @@ import { CommonModule } from '@angular/common';
           (click)="closeMenu()"
         >
           <span class="app-icon">🏀</span>
-          <span class="app-name">Bracket Challenge</span>
+          <span class="app-name">{{ 'platform.bracketChallenge' | resource }}</span>
         </a>
       </div>
       

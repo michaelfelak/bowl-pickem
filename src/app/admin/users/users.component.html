@@ -1,15 +1,15 @@
 <section class="users-section">
   <div class="section-header">
     <div>
-      <h2>Users</h2>
-      <p class="user-count">Total users: {{ users.length }}</p>
+      <h2>{{ 'admin.users.title' | resource }}</h2>
+      <p class="user-count">{{ 'admin.users.totalUsers' | resource }} {{ users.length }}</p>
     </div>
     <div *ngIf="view === 'list'" class="header-actions">
       <button type="button" class="secondary-button" (click)="copyUserEmails()" [disabled]="isLoading || users.length === 0">
-        Copy emails
+        {{ 'admin.users.copyEmails' | resource }}
       </button>
       <button type="button" class="primary-button" (click)="beginCreate()">
-        Create user
+        {{ 'admin.users.createUser' | resource }}
       </button>
     </div>
   </div>
@@ -20,21 +20,21 @@
   <div *ngIf="view === 'list'">
     <div class="grid-controls">
       <label class="search-field" for="user-search">
-        <span>Search users</span>
-        <input id="user-search" type="search" placeholder="Username or email" [(ngModel)]="searchTerm" />
+        <span>{{ 'admin.users.searchUsers' | resource }}</span>
+        <input id="user-search" type="search" [placeholder]="'admin.users.usernameOrEmail' | resource" [(ngModel)]="searchTerm" />
       </label>
-      <span class="result-count">Showing {{ displayedUsers.length }} of {{ users.length }}</span>
+      <span class="result-count">{{ 'admin.users.showing' | resource }} {{ displayedUsers.length }} {{ 'admin.users.of' | resource }} {{ users.length }}</span>
     </div>
-    <p *ngIf="isLoading" class="state-message">Loading users...</p>
+    <p *ngIf="isLoading" class="state-message">{{ 'admin.users.loading' | resource }}</p>
     <div *ngIf="!isLoading" class="table-shell">
       <table class="users-table">
         <thead>
           <tr>
-            <th><button type="button" class="sort-button" (click)="sortBy('username')">Username{{ sortIndicator('username') }}</button></th>
-            <th><button type="button" class="sort-button" (click)="sortBy('email')">Email{{ sortIndicator('email') }}</button></th>
-            <th><button type="button" class="sort-button" (click)="sortBy('is_admin')">Admin{{ sortIndicator('is_admin') }}</button></th>
-            <th><button type="button" class="sort-button" (click)="sortBy('created_at')">Created{{ sortIndicator('created_at') }}</button></th>
-            <th><button type="button" class="sort-button" (click)="sortBy('last_login_at')">Last login{{ sortIndicator('last_login_at') }}</button></th>
+            <th><button type="button" class="sort-button" (click)="sortBy('username')">{{ 'admin.users.username' | resource }}{{ sortIndicator('username') }}</button></th>
+            <th><button type="button" class="sort-button" (click)="sortBy('email')">{{ 'admin.users.email' | resource }}{{ sortIndicator('email') }}</button></th>
+            <th><button type="button" class="sort-button" (click)="sortBy('is_admin')">{{ 'admin.users.admin' | resource }}{{ sortIndicator('is_admin') }}</button></th>
+            <th><button type="button" class="sort-button" (click)="sortBy('created_at')">{{ 'admin.users.created' | resource }}{{ sortIndicator('created_at') }}</button></th>
+            <th><button type="button" class="sort-button" (click)="sortBy('last_login_at')">{{ 'admin.users.lastLogin' | resource }}{{ sortIndicator('last_login_at') }}</button></th>
           </tr>
         </thead>
         <tbody>
@@ -44,61 +44,61 @@
                 <button
                   type="button"
                   class="context-menu-button"
-                  [attr.aria-label]="'Actions for ' + user.username"
+                  [attr.aria-label]="('admin.users.actionsFor' | resource) + user.username"
                   [attr.aria-expanded]="openActionMenuUserId === user.id"
                   (click)="toggleActionMenu(user.id)"
                 >
                   ⋯
                 </button>
                 <div *ngIf="openActionMenuUserId === user.id" class="context-menu">
-                  <button type="button" (click)="beginView(user)">View details</button>
-                  <button type="button" (click)="beginEdit(user)">Edit user</button>
-                  <button type="button" (click)="beginReset(user)">Reset password</button>
-                  <button type="button" class="danger-action" (click)="delete(user)">Delete user</button>
+                  <button type="button" (click)="beginView(user)">{{ 'admin.users.viewDetails' | resource }}</button>
+                  <button type="button" (click)="beginEdit(user)">{{ 'admin.users.editUser' | resource }}</button>
+                  <button type="button" (click)="beginReset(user)">{{ 'admin.users.resetPassword' | resource }}</button>
+                  <button type="button" class="danger-action" (click)="delete(user)">{{ 'admin.users.deleteUser' | resource }}</button>
                 </div>
                 <span>{{ user.username }}</span>
               </div>
             </td>
             <td>{{ user.email }}</td>
-            <td><span class="admin-badge" [class.is-admin]="user.is_admin">{{ user.is_admin ? 'Admin' : 'User' }}</span></td>
+            <td><span class="admin-badge" [class.is-admin]="user.is_admin">{{ (user.is_admin ? 'admin.users.admin' : 'admin.users.user') | resource }}</span></td>
             <td>{{ user.created_at | date : 'short' }}</td>
-            <td>{{ user.last_login_at ? (user.last_login_at | date : 'short') : 'Never' }}</td>
+            <td>{{ user.last_login_at ? (user.last_login_at | date : 'short') : ('admin.users.never' | resource) }}</td>
           </tr>
-          <tr *ngIf="displayedUsers.length === 0"><td colspan="5" class="empty-state">No users found.</td></tr>
+          <tr *ngIf="displayedUsers.length === 0"><td colspan="5" class="empty-state">{{ 'admin.users.noUsersFound' | resource }}</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <form *ngIf="view === 'create'" [formGroup]="createForm" (ngSubmit)="create()" class="user-form">
-    <h3>Create user</h3>
-    <label>Username <input type="text" formControlName="username" autocomplete="off" /></label>
-    <label>Email <input type="email" formControlName="email" autocomplete="off" /></label>
-    <label>Password <input type="password" formControlName="password" autocomplete="new-password" /></label>
-    <label>Confirm password <input type="password" formControlName="passwordConfirm" autocomplete="new-password" /></label>
-    <label class="checkbox-field"><input type="checkbox" formControlName="is_admin" /> <span>Administrator</span></label>
-    <p *ngIf="createForm.errors?.['passwordMismatch']">Passwords do not match.</p>
+    <h3>{{ 'admin.users.createUser' | resource }}</h3>
+    <label><span>{{ 'admin.users.username' | resource }}</span> <input type="text" formControlName="username" autocomplete="off" /></label>
+    <label><span>{{ 'admin.users.email' | resource }}</span> <input type="email" formControlName="email" autocomplete="off" /></label>
+    <label><span>{{ 'admin.users.password' | resource }}</span> <input type="password" formControlName="password" autocomplete="new-password" /></label>
+    <label><span>{{ 'admin.users.confirmPassword' | resource }}</span> <input type="password" formControlName="passwordConfirm" autocomplete="new-password" /></label>
+    <label class="checkbox-field"><input type="checkbox" formControlName="is_admin" /> <span>{{ 'admin.users.administrator' | resource }}</span></label>
+    <p *ngIf="createForm.errors?.['passwordMismatch']">{{ 'admin.users.passwordsDoNotMatch' | resource }}</p>
     <div class="form-actions">
-      <button type="submit" class="primary-button" [disabled]="isLoading">Create user</button>
-      <button type="button" class="secondary-button" (click)="cancel()">Cancel</button>
+      <button type="submit" class="primary-button" [disabled]="isLoading">{{ 'admin.users.createUser' | resource }}</button>
+      <button type="button" class="secondary-button" (click)="cancel()">{{ 'admin.users.cancel' | resource }}</button>
     </div>
   </form>
 
   <div *ngIf="view === 'view' && selectedUser" class="modal-backdrop" (click)="cancel()">
     <div class="user-form user-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Details for ' + selectedUser.username" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h3>{{ selectedUser.username }}</h3>
-        <button type="button" class="close-button" aria-label="Close user details dialog" (click)="cancel()">×</button>
+        <h3>{{ 'admin.users.detailsFor' | resource }}{{ selectedUser.username }}</h3>
+        <button type="button" class="close-button" [attr.aria-label]="'admin.users.closeDetails' | resource" (click)="cancel()">×</button>
       </div>
       <div class="user-details">
-        <p><strong>Email</strong><span>{{ selectedUser.email }}</span></p>
-        <p><strong>Administrator</strong><span>{{ selectedUser.is_admin ? 'Yes' : 'No' }}</span></p>
-        <p><strong>Created</strong><span>{{ selectedUser.created_at | date : 'short' }}</span></p>
-        <p><strong>Last login</strong><span>{{ selectedUser.last_login_at ? (selectedUser.last_login_at | date : 'short') : 'Never' }}</span></p>
+        <p><strong>{{ 'admin.users.email' | resource }}</strong><span>{{ selectedUser.email }}</span></p>
+        <p><strong>{{ 'admin.users.administrator' | resource }}</strong><span>{{ selectedUser.is_admin ? ('admin.users.yes' | resource) : ('admin.users.no' | resource) }}</span></p>
+        <p><strong>{{ 'admin.users.created' | resource }}</strong><span>{{ selectedUser.created_at | date : 'short' }}</span></p>
+        <p><strong>{{ 'admin.users.lastLogin' | resource }}</strong><span>{{ selectedUser.last_login_at ? (selectedUser.last_login_at | date : 'short') : ('admin.users.never' | resource) }}</span></p>
       </div>
       <div class="form-actions">
-        <button type="button" class="primary-button" (click)="beginEdit(selectedUser)">Edit</button>
-        <button type="button" class="secondary-button" (click)="cancel()">Back</button>
+        <button type="button" class="primary-button" (click)="beginEdit(selectedUser)">{{ 'admin.users.edit' | resource }}</button>
+        <button type="button" class="secondary-button" (click)="cancel()">{{ 'admin.users.back' | resource }}</button>
       </div>
     </div>
   </div>
@@ -106,27 +106,27 @@
   <div *ngIf="view === 'edit'" class="modal-backdrop" (click)="cancel()">
     <form [formGroup]="editForm" (ngSubmit)="update()" class="user-form user-modal" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h3>Edit {{ selectedUser?.username }}</h3>
-        <button type="button" class="close-button" aria-label="Close edit user dialog" (click)="cancel()">×</button>
+        <h3>{{ 'admin.users.edit' | resource }} {{ selectedUser?.username }}</h3>
+        <button type="button" class="close-button" [attr.aria-label]="'admin.users.closeEdit' | resource" (click)="cancel()">×</button>
       </div>
-      <label>Username <input type="text" formControlName="username" autocomplete="off" /></label>
-      <label>Email <input type="email" formControlName="email" autocomplete="off" /></label>
-      <label class="checkbox-field"><input type="checkbox" formControlName="is_admin" /> <span>Administrator</span></label>
+      <label><span>{{ 'admin.users.username' | resource }}</span> <input type="text" formControlName="username" autocomplete="off" /></label>
+      <label><span>{{ 'admin.users.email' | resource }}</span> <input type="email" formControlName="email" autocomplete="off" /></label>
+      <label class="checkbox-field"><input type="checkbox" formControlName="is_admin" /> <span>{{ 'admin.users.administrator' | resource }}</span></label>
       <div class="form-actions">
-        <button type="submit" class="primary-button" [disabled]="isLoading">Save</button>
-        <button type="button" class="secondary-button" (click)="cancel()">Cancel</button>
+        <button type="submit" class="primary-button" [disabled]="isLoading">{{ 'admin.users.save' | resource }}</button>
+        <button type="button" class="secondary-button" (click)="cancel()">{{ 'admin.users.cancel' | resource }}</button>
       </div>
     </form>
   </div>
 
   <form *ngIf="view === 'reset'" [formGroup]="resetForm" (ngSubmit)="resetPassword()" class="user-form">
-    <h3>Reset password for {{ selectedUser?.username }}</h3>
-    <label>New password <input type="password" formControlName="password" autocomplete="new-password" /></label>
-    <label>Confirm password <input type="password" formControlName="passwordConfirm" autocomplete="new-password" /></label>
-    <p *ngIf="resetForm.errors?.['passwordMismatch']">Passwords do not match.</p>
+    <h3>{{ 'admin.users.resetPasswordFor' | resource }} {{ selectedUser?.username }}</h3>
+    <label><span>{{ 'admin.users.newPassword' | resource }}</span> <input type="password" formControlName="password" autocomplete="new-password" /></label>
+    <label><span>{{ 'admin.users.confirmPassword' | resource }}</span> <input type="password" formControlName="passwordConfirm" autocomplete="new-password" /></label>
+    <p *ngIf="resetForm.errors?.['passwordMismatch']">{{ 'admin.users.passwordsDoNotMatch' | resource }}</p>
     <div class="form-actions">
-      <button type="submit" class="primary-button" [disabled]="isLoading">Reset password</button>
-      <button type="button" class="secondary-button" (click)="cancel()">Cancel</button>
+      <button type="submit" class="primary-button" [disabled]="isLoading">{{ 'admin.users.resetPassword' | resource }}</button>
+      <button type="button" class="secondary-button" (click)="cancel()">{{ 'admin.users.cancel' | resource }}</button>
     </div>
   </form>
 </section>

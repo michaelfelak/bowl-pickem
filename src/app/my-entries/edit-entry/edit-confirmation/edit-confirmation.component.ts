@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ResourcePipe } from '../../../shared/pipes/resource.pipe';
 
 export interface EditChange {
   game: string;
@@ -16,7 +17,7 @@ export interface EditChange {
 @Component({
   standalone: true,
   selector: 'app-edit-confirmation',
-  imports: [CommonModule],
+  imports: [CommonModule, ResourcePipe],
   templateUrl: './edit-confirmation.component.html',
   styleUrls: ['./edit-confirmation.component.scss'],
 })

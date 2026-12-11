@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ResourcePipe } from '../pipes/resource.pipe';
 
 export interface PointBreakdownData {
   team1Name: string;
@@ -10,7 +11,7 @@ export interface PointBreakdownData {
 @Component({
   standalone: true,
   selector: 'app-point-breakdown-chart',
-  imports: [CommonModule],
+  imports: [CommonModule, ResourcePipe],
   templateUrl: './point-breakdown-chart.component.html',
   styleUrls: ['./point-breakdown-chart.component.scss']
 })
