@@ -11,7 +11,7 @@
   </div>
 
   <!-- Championship Game Section -->
-  <div *ngIf="playoffPicks && (allBowlGamesPlayed || isAdmin)" class="championship-section">
+  <div *ngIf="hasPlayoffPicks" class="championship-section">
     <h3 class="section-title">Championship Game</h3>
 
     <div class="playoff-pick">
@@ -56,7 +56,7 @@
         <tbody>
           <ng-container *ngFor="let pick of picks; let i = index">
             <tr
-              *ngIf="isAdmin || isUserOwnEntry || !isGameInFuture(pick.game_time)"
+              *ngIf="isUserOwnEntry || !isGameInFuture(pick.game_time)"
               [class.alt-row]="i % 2 === 1"
             >
               <td class="bowl-col">

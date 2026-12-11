@@ -8,7 +8,7 @@ import {
 } from '../../shared/services/bowl.model';
 import { StandingsFlyoutContext } from './standings-flyout.context';
 import { CommonModule } from '@angular/common';
-import { mergeMap } from 'rxjs';
+import { catchError, mergeMap, of } from 'rxjs';
 import { StatusIndicatorComponent } from '../../shared/status-indicator/status-indicator.component';
 import { SchoolLogoComponent } from '../../shared/school-logo/school-logo.component';
 import * as dayjs from 'dayjs';
@@ -43,6 +43,10 @@ export class StandingsFlyoutComponent implements OnInit {
   public playoffPicks: PlayoffPickFlyout = {};
 
   public isGameInFuture(gameTime?: string): boolean {
+    if (this.isAdmin) {
+      return false;
+    }
+
     if (!gameTime) {
       return false; // Show picks without game_time
     }
@@ -50,6 +54,14 @@ export class StandingsFlyoutComponent implements OnInit {
     const now = dayjs().add(1, 'hours');
     const gameDate = dayjs(gameTime);
     return gameDate.isAfter(now);
+  }
+
+  public get hasPlayoffPicks(): boolean {
+    return Boolean(
+      this.playoffPicks?.school_1 &&
+      this.playoffPicks?.school_2 &&
+      this.playoffPicks?.champion
+    );
   }
 
   public checkIfAllBowlGamesPlayed(): boolean {
@@ -71,8 +83,12 @@ export class StandingsFlyoutComponent implements OnInit {
     this.svc
       .getPlayoffPickForFlyout(this.context.entryId)
       .pipe(
+        catchError((error) => {
+          console.error('Unable to load playoff picks for flyout', error);
+          return of(null);
+        }),
         mergeMap((playoffResult) => {
-          this.playoffPicks = playoffResult;
+          this.playoffPicks = playoffResult || {};
           return this.svc.getStandingsEntry(this.context.entryId);
         })
       )
