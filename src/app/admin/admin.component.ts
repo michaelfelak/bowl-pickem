@@ -40,30 +40,30 @@ export class AdminComponent {
   public sectionGroups: AdminSectionGroup[] = [
     {
       id: 'pre-contest',
-      title: 'admin.group.preContest',
+      title: 'Pre-contest',
       expanded: true,
       sections: [
-        { route: 'add-bowl', title: 'admin.section.addBowl' },
-        { route: 'add-game', title: 'admin.section.addBowlGame' },
-        { route: 'add-school', title: 'admin.section.addPlayoffSchool' },
+        { route: 'add-bowl', title: 'Add Bowl' },
+        { route: 'add-game', title: 'Add Bowl Game' },
+        { route: 'add-school', title: 'Add Playoff School' },
       ],
     },
     {
       id: 'live-contest',
-      title: 'admin.group.liveContest',
+      title: 'Live contest',
       expanded: true,
       sections: [
-        { route: 'paid-status', title: 'admin.section.updatePaidStatus' },
-        { route: 'scores', title: 'admin.section.updateScores' },
-        { route: 'blog', title: 'admin.section.postBlog' },
-        { route: 'playoff-result', title: 'admin.section.championshipResults' },
+        { route: 'paid-status', title: 'Update Paid Status' },
+        { route: 'scores', title: 'Update Scores' },
+        { route: 'blog', title: 'Post Blog' },
+        { route: 'playoff-result', title: 'Championship Results' },
       ],
     },
     {
       id: 'other',
-      title: 'admin.group.other',
+      title: 'Other',
       expanded: true,
-      sections: [{ route: 'users', title: 'admin.section.manageUsers' }],
+      sections: [{ route: 'users', title: 'Manage Users' }],
     },
   ];
 
