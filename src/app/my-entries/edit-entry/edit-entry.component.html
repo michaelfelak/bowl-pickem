@@ -127,7 +127,7 @@
                 class="points-select"
               >
                 <option *ngFor="let point of getAvailablePoints(i)" [value]="point">
-                  {{ point }} {{ 'common.pointAbbreviation' | resource }}
+                  {{ point }}
                 </option>
               </select>
               <span *ngIf="!pickControl.get('isEditable')?.value" class="points-text">
