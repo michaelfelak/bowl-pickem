@@ -1,94 +1,77 @@
 <main>
-  <table>
-    <tr>
-      <td>
-        <tr>
-          <h3>{{ 'about.rules' | resource }}</h3>
-        </tr>
-        <tr>
-          <ul>
-            <li>{{ 'about.rule.selectWinner' | resource }}</li>
-            <li>{{ 'about.rule.assignPoints' | resource }}</li>
-            <li>
-              {{ 'about.rule.extraPoints' | resource }}
-              <ul>
-                <li>{{ 'about.rule.fiveThreePoint' | resource }}</li>
-                <li>{{ 'about.rule.fiveFivePoint' | resource }}</li>
-                <li>{{ 'about.rule.oneTenPoint' | resource }}</li>
-              </ul>
-            </li>
+  <section>
+    <h3>{{ 'about.rules' | resource }}</h3>
+    <ul>
+      <li>{{ 'about.rule.selectWinner' | resource }}</li>
+      <li>{{ 'about.rule.assignPoints' | resource }}</li>
+      <li>
+        {{ 'about.rule.extraPoints' | resource }}
+        <ul>
+          <li>{{ 'about.rule.fiveThreePoint' | resource }}</li>
+          <li>{{ 'about.rule.fiveFivePoint' | resource }}</li>
+          <li>{{ 'about.rule.oneTenPoint' | resource }}</li>
+        </ul>
+      </li>
+      <li>{{ 'about.rule.correctPositive' | resource }}</li>
+      <li>{{ 'about.rule.incorrectNegative' | resource }}</li>
+      <li>
+        <b>**NEW**</b> Pick the 2 teams for the championship game. If correct,
+        you are awarded 2 points for each one. (Does not deduct points from
+        your total score if incorrect.)
+      </li>
+      <li>
+        <b>**NEW**</b> Pick the national champion. The champion will be worth 5
+        points. (Does not deduct points from your total score if incorrect.)
+      </li>
+      <li>
+        None of your playoff picks have to coordinate. For example, you could
+        pick Team A and Team B to be in the championship game, but pick Team C
+        to win the championship.
+      </li>
+      <li>
+        If entries are tied at the end of the bowl series, the first tiebreaker
+        is number of correct picks. The second tiebreaker is if an entry
+        selects the national champion correctly. After that, winnings will be
+        split evenly.
+      </li>
+      <li>{{ 'about.rule.multipleEntries' | resource }}</li>
+      <li>
+        Bowl games that are canceled or have their participants changed once
+        entries have been submitted will be removed from the contest. Any
+        points placed on this game will not be added or subtracted from the
+        entries total. Points may not be re-assigned.
+      </li>
+    </ul>
+  </section>
 
-            <li>{{ 'about.rule.correctPositive' | resource }}</li>
-            <li>{{ 'about.rule.incorrectNegative' | resource }}</li>
-
-            <li>
-              <b>**NEW**</b> Pick the 2 teams for the championship game. If
-              correct, you are awarded 2 points for each one. (Does not deduct
-              points from your total score if incorrect.)
-            </li>
-            <li>
-              <b>**NEW**</b> Pick the national champion. The champion will be
-              worth 5 points. (Does not deduct points from your total score if
-              incorrect.)
-            </li>
-            <li>
-              None of your playoff picks have to coordinate. For example, you
-              could pick Team A and Team B to be in the championship game, but
-              pick Team C to win the championship.
-            </li>
-            <li>
-              If entries are tied at the end of the bowl series, the first
-              tiebreaker is number of correct picks. The second tiebreaker is if
-              an entry selects the national champion correctly. After that,
-              winnings will be split evenly.
-            </li>
-            <li>{{ 'about.rule.multipleEntries' | resource }}</li>
-            <li>
-              Bowl games that are canceled or has its participants changed once
-              entries have been submitted will be removed from the contest. Any
-              points placed on this game will not be added or subtracted from
-              the entries total. Points may not be re-assigned.
-            </li>
-          </ul>
-        </tr>
-      </td>
-    </tr>
-
-    <tr>
-      <td>
-        <tr>
-          <h3>{{ 'about.siteUpdates' | resource }}</h3>
-        </tr>
-        <tr>
-          <ul>
-            <li>{{ 'about.update.1' | resource }}</li>
-            <li>{{ 'about.update.2' | resource }}</li>
-            <li>{{ 'about.update.3' | resource }}</li>
-            <li>{{ 'about.update.4' | resource }}</li>
-            <li>{{ 'about.update.5' | resource }}</li>
-            ---
-            <li>{{ 'about.update.6' | resource }}</li>
-            <li>{{ 'about.update.7' | resource }}</li>
-            <li>{{ 'about.update.8' | resource }}</li>
-            ---
-            <li>{{ 'about.update.9' | resource }}</li>
-            <li>{{ 'about.update.10' | resource }}</li>
-            <li>{{ 'about.update.11' | resource }}</li>
-            <li>{{ 'about.update.12' | resource }}</li>
-            ---
-            <li>{{ 'about.update.13' | resource }}</li>
-            ---
-            <li>{{ 'about.update.14' | resource }}</li>
-            <li>{{ 'about.update.15' | resource }}</li>
-            <li>{{ 'about.update.16' | resource }}</li>
-            ---
-            <li>{{ 'about.update.17' | resource }}</li>
-            <li>{{ 'about.update.18' | resource }}</li>
-            <li>{{ 'about.update.19' | resource }}</li>
-            <li>{{ 'about.update.20' | resource }}</li>
-          </ul>
-        </tr>
-      </td>
-    </tr>
-  </table>
+  <section>
+    <h3>{{ 'about.siteUpdates' | resource }}</h3>
+    <ul>
+      <li>{{ 'about.update.1' | resource }}</li>
+      <li>{{ 'about.update.2' | resource }}</li>
+      <li>{{ 'about.update.3' | resource }}</li>
+      <li>{{ 'about.update.4' | resource }}</li>
+      <li>{{ 'about.update.5' | resource }}</li>
+      <li>---</li>
+      <li>{{ 'about.update.6' | resource }}</li>
+      <li>{{ 'about.update.7' | resource }}</li>
+      <li>{{ 'about.update.8' | resource }}</li>
+      <li>---</li>
+      <li>{{ 'about.update.9' | resource }}</li>
+      <li>{{ 'about.update.10' | resource }}</li>
+      <li>{{ 'about.update.11' | resource }}</li>
+      <li>{{ 'about.update.12' | resource }}</li>
+      <li>---</li>
+      <li>{{ 'about.update.13' | resource }}</li>
+      <li>---</li>
+      <li>{{ 'about.update.14' | resource }}</li>
+      <li>{{ 'about.update.15' | resource }}</li>
+      <li>{{ 'about.update.16' | resource }}</li>
+      <li>---</li>
+      <li>{{ 'about.update.17' | resource }}</li>
+      <li>{{ 'about.update.18' | resource }}</li>
+      <li>{{ 'about.update.19' | resource }}</li>
+      <li>{{ 'about.update.20' | resource }}</li>
+    </ul>
+  </section>
 </main>

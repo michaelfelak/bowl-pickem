@@ -224,6 +224,7 @@
       "username": "Username",
       "email": "Email",
       "admin": "Admin",
+      "user": "User",
       "created": "Created",
       "lastLogin": "Last Login",
       "actionsFor": "Actions For",
