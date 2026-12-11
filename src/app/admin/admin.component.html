@@ -2,46 +2,46 @@
   <h1 class="header">Admin Dashboard - Year {{ currentYear }}</h1>
   <div class="admin-container">
     <!-- Main menu view -->
-    <div *ngIf="selectedSection === null" class="admin-menu">
-      <div class="section-buttons">
-        <button 
-          *ngFor="let section of sections" 
-          class="section-btn"
-          (click)="selectSection(section.id)"
+    <div *ngIf="isHome" class="admin-menu">
+      <div
+        *ngFor="let group of sectionGroups"
+        class="section-group"
+        [class.is-dragging]="draggedGroupId === group.id"
+        (dragover)="onGroupDragOver($event)"
+        (drop)="onGroupDrop($event, group)"
+      >
+        <button
           type="button"
+          class="section-group-header"
+          draggable="true"
+          [attr.aria-expanded]="group.expanded"
+          [attr.aria-label]="'Drag to reorder ' + group.title"
+          (dragstart)="onGroupDragStart($event, group)"
+          (dragend)="onGroupDragEnd()"
+          (click)="toggleGroup(group)"
         >
-          {{ section.title }}
+          <span class="section-group-title">
+            <span class="drag-handle" aria-hidden="true">⠿</span>
+            <span>{{ group.title }}</span>
+          </span>
+          <span class="section-group-icon" aria-hidden="true">{{ group.expanded ? '−' : '+' }}</span>
         </button>
+        <div *ngIf="group.expanded" class="section-buttons">
+          <a
+            *ngFor="let section of group.sections"
+            class="section-btn"
+            [routerLink]="['/admin', section.route]"
+          >
+            {{ section.title }}
+          </a>
+        </div>
       </div>
     </div>
 
     <!-- Component view -->
-    <div *ngIf="selectedSection !== null" class="admin-content">
+    <div *ngIf="!isHome" class="admin-content">
       <button class="back-btn" (click)="goBack()" type="button">← Back</button>
-      
-      <ng-container [ngSwitch]="selectedSection">
-        <ng-container *ngSwitchCase="'blog'">
-          <app-add-blog></app-add-blog>
-        </ng-container>
-        <ng-container *ngSwitchCase="'paid-status'">
-          <app-paid-status (numberOfEntrants)="(entrantsMessage)"></app-paid-status>
-        </ng-container>
-        <ng-container *ngSwitchCase="'scores'">
-          <app-update-scores></app-update-scores>
-        </ng-container>
-        <ng-container *ngSwitchCase="'playoff-result'">
-          <app-add-playoff-result></app-add-playoff-result>
-        </ng-container>
-        <ng-container *ngSwitchCase="'add-bowl'">
-          <app-add-bowl></app-add-bowl>
-        </ng-container>
-        <ng-container *ngSwitchCase="'add-game'">
-          <app-add-bowl-game></app-add-bowl-game>
-        </ng-container>
-        <ng-container *ngSwitchCase="'add-school'">
-          <app-add-playoff-school></app-add-playoff-school>
-        </ng-container>
-      </ng-container>
+      <router-outlet></router-outlet>
     </div>
   </div>
 </main>

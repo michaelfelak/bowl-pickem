@@ -1,19 +1,19 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AddBowlComponent } from './add-bowl/add-bowl.component';
-import { AddBowlGameComponent } from './add-bowl-game/add-bowl-game.component';
-import { PaidStatusComponent } from './paid-status/paid-status.component';
-import { UpdateScoresComponent } from './update-scores/update-scores.component';
-import { AddBlogComponent } from './add-blog/add-blog.component';
 import { BowlService } from '../shared/services/bowl.service';
-import { AddPlayoffSchoolComponent } from './add-playoff-school/add-playoff-school.component';
 import { SettingsService } from '../shared/services/settings.service';
-import { AddPlayoffResultComponent } from './add-playoff-result/add-playoff-result.component';
+import { Router, RouterModule } from '@angular/router';
 
 interface AdminSection {
+  route: string;
+  title: string;
+}
+
+interface AdminSectionGroup {
   id: string;
   title: string;
-  component: any;
+  expanded: boolean;
+  sections: AdminSection[];
 }
 
 @Component({
@@ -21,13 +21,7 @@ interface AdminSection {
   selector: 'app-my-admin',
   imports: [
     CommonModule,
-    AddBowlComponent,
-    AddBowlGameComponent,
-    AddPlayoffSchoolComponent,
-    PaidStatusComponent,
-    UpdateScoresComponent,
-    AddPlayoffResultComponent,
-    AddBlogComponent,
+    RouterModule,
   ],
   providers: [BowlService, SettingsService],
   templateUrl: './admin.component.html',
@@ -37,49 +31,173 @@ export class AdminComponent {
   public currentYear: number = 0;
   public years: number[] = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
   public entrantsMessage: string = '';
-  public selectedSection: string | null = null;
+  private readonly expandedStateKey = 'admin-dashboard-section-state';
+  private readonly orderStateKey = 'admin-dashboard-section-order';
+  public draggedGroupId: string | null = null;
 
-  public sections: AdminSection[] = [
-    { id: 'blog', title: 'Post Blog', component: AddBlogComponent },
+  public sectionGroups: AdminSectionGroup[] = [
     {
-      id: 'paid-status',
-      title: 'Update Paid Status',
-      component: PaidStatusComponent,
+      id: 'pre-contest',
+      title: 'Pre-contest',
+      expanded: true,
+      sections: [
+        { route: 'add-bowl', title: 'Add Bowl' },
+        { route: 'add-game', title: 'Add Bowl Game' },
+        { route: 'add-school', title: 'Add Playoff School' },
+      ],
     },
-    { id: 'scores', title: 'Update Scores', component: UpdateScoresComponent },
     {
-      id: 'playoff-result',
-      title: 'Championship Results',
-      component: AddPlayoffResultComponent,
+      id: 'live-contest',
+      title: 'Live contest',
+      expanded: true,
+      sections: [
+        { route: 'paid-status', title: 'Update Paid Status' },
+        { route: 'scores', title: 'Update Scores' },
+        { route: 'blog', title: 'Post Blog' },
+        { route: 'playoff-result', title: 'Championship Results' },
+      ],
     },
-    { id: 'add-bowl', title: 'Add Bowl', component: AddBowlComponent },
-    { id: 'add-game', title: 'Add Bowl Game', component: AddBowlGameComponent },
     {
-      id: 'add-school',
-      title: 'Add Playoff School',
-      component: AddPlayoffSchoolComponent,
+      id: 'other',
+      title: 'Other',
+      expanded: true,
+      sections: [{ route: 'users', title: 'Manage Users' }],
     },
   ];
 
-  constructor(private settingsSvc: SettingsService) {
+  constructor(
+    private settingsSvc: SettingsService,
+    private router: Router
+  ) {
+    this.restoreExpandedState();
+    this.restoreGroupOrder();
     this.settingsSvc.settings$.subscribe((settings) => {
       this.currentYear = settings.current_year;
     });
   }
 
-  public selectSection(sectionId: string): void {
-    this.selectedSection = sectionId;
+  public toggleGroup(group: AdminSectionGroup): void {
+    group.expanded = !group.expanded;
+    this.saveExpandedState();
+  }
+
+  public onGroupDragStart(event: DragEvent, group: AdminSectionGroup): void {
+    this.draggedGroupId = group.id;
+    event.dataTransfer?.setData('text/plain', group.id);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+  }
+
+  public onGroupDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+  }
+
+  public onGroupDrop(event: DragEvent, targetGroup: AdminSectionGroup): void {
+    event.preventDefault();
+    const sourceGroupId =
+      event.dataTransfer?.getData('text/plain') || this.draggedGroupId;
+
+    if (!sourceGroupId || sourceGroupId === targetGroup.id) {
+      this.onGroupDragEnd();
+      return;
+    }
+
+    const sourceIndex = this.sectionGroups.findIndex(
+      (group) => group.id === sourceGroupId
+    );
+    const targetIndex = this.sectionGroups.findIndex(
+      (group) => group.id === targetGroup.id
+    );
+
+    if (sourceIndex === -1 || targetIndex === -1) {
+      this.onGroupDragEnd();
+      return;
+    }
+
+    const [movedGroup] = this.sectionGroups.splice(sourceIndex, 1);
+    this.sectionGroups.splice(targetIndex, 0, movedGroup);
+    this.saveGroupOrder();
+    this.onGroupDragEnd();
+  }
+
+  public onGroupDragEnd(): void {
+    this.draggedGroupId = null;
   }
 
   public goBack(): void {
-    this.selectedSection = null;
+    this.router.navigate(['/admin']);
   }
 
   public updateYear(year: number) {
     this.currentYear = year;
   }
 
-  public getSelectedSection(): AdminSection | undefined {
-    return this.sections.find((s) => s.id === this.selectedSection);
+  public get isHome(): boolean {
+    return this.router.url === '/admin' || this.router.url === '/admin/';
+  }
+
+  private restoreExpandedState(): void {
+    const savedState = localStorage.getItem(this.expandedStateKey);
+    if (!savedState) {
+      return;
+    }
+
+    try {
+      const expandedState = JSON.parse(savedState) as Record<string, boolean>;
+      this.sectionGroups.forEach((group) => {
+        if (typeof expandedState[group.id] === 'boolean') {
+          group.expanded = expandedState[group.id];
+        }
+      });
+    } catch {
+      localStorage.removeItem(this.expandedStateKey);
+    }
+  }
+
+  private saveExpandedState(): void {
+    const expandedState = this.sectionGroups.reduce(
+      (state, group) => ({ ...state, [group.id]: group.expanded }),
+      {} as Record<string, boolean>
+    );
+    localStorage.setItem(this.expandedStateKey, JSON.stringify(expandedState));
+  }
+
+  private restoreGroupOrder(): void {
+    const savedOrder = localStorage.getItem(this.orderStateKey);
+    if (!savedOrder) {
+      return;
+    }
+
+    try {
+      const order = JSON.parse(savedOrder);
+      if (!Array.isArray(order)) {
+        return;
+      }
+
+      const groupsById = new Map(
+        this.sectionGroups.map((group) => [group.id, group])
+      );
+      const orderedGroups = order
+        .filter((id): id is string => typeof id === 'string')
+        .map((id) => groupsById.get(id))
+        .filter((group): group is AdminSectionGroup => !!group);
+      const remainingGroups = this.sectionGroups.filter(
+        (group) => !order.includes(group.id)
+      );
+      this.sectionGroups = [...orderedGroups, ...remainingGroups];
+    } catch {
+      localStorage.removeItem(this.orderStateKey);
+    }
+  }
+
+  private saveGroupOrder(): void {
+    localStorage.setItem(
+      this.orderStateKey,
+      JSON.stringify(this.sectionGroups.map((group) => group.id))
+    );
   }
 }
