@@ -134,6 +134,7 @@ export interface Entry {
   tiebreaker_1?: number;
   tiebreaker_2?: number;
   picks?: PickModel[];
+  playoff_pick?: PlayoffPick;
   year?: number;
 }
 

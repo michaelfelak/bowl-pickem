@@ -1,21 +1,21 @@
 <div class="view-entry-container">
   <!-- Header -->
   <div class="view-header">
-    <button class="back-btn" (click)="goBack()" title="Back to My Entries">
-      ← Back to My Entries
+    <button class="back-btn" (click)="goBack()" [title]="'myEntries.backToMyEntries' | resource">
+      ← {{ 'myEntries.backToMyEntries' | resource }}
     </button>
-    <h1>View Entry</h1>
+    <h1>{{ 'viewEntry.title' | resource }}</h1>
   </div>
 
   <!-- Error Alert -->
   <div *ngIf="showError" class="error-alert">
-    <strong>Error:</strong> {{ errorMsg }}
+    <strong>{{ 'common.error' | resource }}:</strong> {{ errorMsg }}
   </div>
 
   <!-- Entry Summary -->
   <div *ngIf="entry && !isLoading" class="entry-summary">
     <span class="summary-item"><strong>{{ entry.name || entry.entry_name }}</strong></span>
-    <span class="summary-item">Submitted: {{ formatDate(entry.timestamp || entry.created_date) }}</span>
+    <span class="summary-item">{{ 'common.submitted' | resource }}: {{ formatDate(entry.timestamp || entry.created_date) }}</span>
   </div>
 
   <!-- Picks Table -->
@@ -24,10 +24,10 @@
       <thead>
         <tr>
           <th>#</th>
-          <th>Game</th>
-          <th>Team 1</th>
-          <th>Team 2</th>
-          <th>Points</th>
+          <th>{{ 'common.game' | resource }}</th>
+          <th>{{ 'common.team1' | resource }}</th>
+          <th>{{ 'common.team2' | resource }}</th>
+          <th>{{ 'common.points' | resource }}</th>
         </tr>
       </thead>
       <tbody>
@@ -60,6 +60,6 @@
 
   <!-- Empty State -->
   <div *ngIf="!isLoading && picks.length === 0" class="empty-state">
-    <p>No picks found for this entry.</p>
+    <p>{{ 'common.noPicksFoundForEntry' | resource }}</p>
   </div>
 </div>

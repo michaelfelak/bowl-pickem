@@ -9,6 +9,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SkyAlertModule } from '@skyux/indicators';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
@@ -17,6 +18,7 @@ import { SkyAlertModule } from '@skyux/indicators';
     CommonModule,
     ReactiveFormsModule,
     SkyAlertModule,
+    ResourcePipe,
   ],
   templateUrl: './add-bowl.component.html',
   styleUrls: ['./add-bowl.component.scss'],

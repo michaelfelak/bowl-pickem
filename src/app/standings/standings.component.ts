@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { StandingsEntry } from '../shared/services/bowl.model';
@@ -14,6 +15,7 @@ import { SkyDropdownModule } from '@skyux/popovers';
 import { CommonModule } from '@angular/common';
 import { SettingsService } from '../shared/services/settings.service';
 import { AuthService } from '../shared/services/auth.service';
+import { RouterModule } from '@angular/router';
 import {
   rankStandings,
   SortDirection,
@@ -24,7 +26,7 @@ import {
 @Component({
   standalone: true,
   selector: 'app-standings',
-  imports: [CommonModule, SkyDropdownModule],
+  imports: [CommonModule, SkyDropdownModule, ResourcePipe, RouterModule],
   providers: [SettingsService],
   templateUrl: './standings.component.html',
   styleUrls: ['./standings.component.scss'],
@@ -37,7 +39,9 @@ export class StandingsComponent implements OnInit {
   public flyout: SkyFlyoutInstance<any> | undefined;
   public isAdmin = false;
   public currentYear = 0;
-  public years: number[] = [2024, 2023, 2022, 2021, 2020, 2019];
+  public currentContestYear = 0;
+  public showIncompleteEntryWarning = false;
+  public years: number[] = [2026, 2024, 2023, 2022, 2021, 2020, 2019];
 
   public activeSort: StandingsSortKey | null = null;
   public sortDirection: SortDirection = 'descending';
@@ -65,6 +69,7 @@ export class StandingsComponent implements OnInit {
 
     this.settings.settings$.subscribe((settings) => {
       this.currentYear = settings.current_year;
+      this.currentContestYear = settings.current_year;
       this.retrieveStandings(this.currentYear);
     });
   }
@@ -81,6 +86,11 @@ export class StandingsComponent implements OnInit {
         this.userEntries = result.filter(
           (entry) => entry.user_id === userIdNum
         );
+        this.showIncompleteEntryWarning =
+          year === this.currentContestYear &&
+          this.userEntries.some((entry) => (entry.possible_points ?? 0) < 92);
+      } else {
+        this.showIncompleteEntryWarning = false;
       }
 
       // this.waitSvc.endNonBlockingPageWait();

@@ -1,58 +1,58 @@
 <div class="add-bowl-container">
   <!-- Error Alert -->
   <sky-alert *ngIf="hasError" alertType="danger" class="alert">
-    <strong>Error:</strong> {{ errorMsg }}
+    <strong>{{ 'admin.error' | resource }}</strong> {{ errorMsg }}
   </sky-alert>
 
   <!-- Success Alert -->
   <sky-alert *ngIf="added" alertType="success" class="alert">
-    <strong>Success:</strong> {{ addedMsg }}
+    <strong>{{ 'admin.success' | resource }}</strong> {{ addedMsg }}
   </sky-alert>
 
   <!-- Form Section -->
   <form [formGroup]="addBowlForm" class="form-section">
     <div class="form-group">
-      <label class="form-label">Bowl Name</label>
+      <label class="form-label">{{ 'admin.addBowl.name' | resource }}</label>
       <input 
         type="text" 
         formControlName="bowlName" 
         class="form-input"
-        placeholder="e.g., Rose Bowl"
+        [placeholder]="'admin.addBowl.namePlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">City</label>
+      <label class="form-label">{{ 'admin.addBowl.city' | resource }}</label>
       <input 
         type="text" 
         formControlName="city" 
         class="form-input"
-        placeholder="e.g., Pasadena"
+        [placeholder]="'admin.addBowl.cityPlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">State</label>
+      <label class="form-label">{{ 'admin.addBowl.state' | resource }}</label>
       <input 
         type="text" 
         formControlName="state" 
         class="form-input"
-        placeholder="e.g., CA"
+        [placeholder]="'admin.addBowl.statePlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">Stadium Name</label>
+      <label class="form-label">{{ 'admin.addBowl.stadium' | resource }}</label>
       <input 
         type="text" 
         formControlName="stadium" 
         class="form-input"
-        placeholder="e.g., Rose Bowl Stadium"
+        [placeholder]="'admin.addBowl.stadiumPlaceholder' | resource"
       />
     </div>
 
     <button (click)="addBowl()" type="button" class="submit-button">
-      Add Bowl
+      {{ 'admin.addBowl.submit' | resource }}
     </button>
   </form>
 </div>

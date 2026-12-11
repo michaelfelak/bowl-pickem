@@ -8,58 +8,58 @@
 
   <form [formGroup]="formGroup" class="form-section">
     <div class="form-group">
-      <label class="form-label" for="bowl">Bowl</label>
+      <label class="form-label" for="bowl">{{ 'admin.addBowlGame.bowl' | resource }}</label>
       <select id="bowl" class="form-select" [value]="selectedBowl.id" (change)="setBowlGame($any($event.target).value)">
         <option *ngFor="let bowl of bowls" [value]="bowl.id">{{ bowl.name }}</option>
       </select>
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="school1">School 1</label>
+      <label class="form-label" for="school1">{{ 'admin.addBowlGame.school1' | resource }}</label>
       <select id="school1" class="form-select" [value]="selectedSchool1.id" (change)="setSchool($any($event.target).value, 1)">
         <option *ngFor="let school of availableSchools" [value]="school.id">{{ school.name }}</option>
       </select>
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="school2">School 2</label>
+      <label class="form-label" for="school2">{{ 'admin.addBowlGame.school2' | resource }}</label>
       <select id="school2" class="form-select" [value]="selectedSchool2.id" (change)="setSchool($any($event.target).value, 2)">
         <option *ngFor="let school of schoolsForSchool2" [value]="school.id">{{ school.name }}</option>
       </select>
     </div>
 
     <div class="form-group">
-      <span class="form-label">Date & Time</span>
+      <span class="form-label">{{ 'admin.addBowlGame.dateTime' | resource }}</span>
       <div class="datetime-inputs">
         <div class="datetime-field">
-          <label class="datetime-label" for="game-year">Year</label>
+          <label class="datetime-label" for="game-year">{{ 'admin.year' | resource }}</label>
           <input id="game-year" formControlName="year" type="number" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label" for="game-month">Month</label>
+          <label class="datetime-label" for="game-month">{{ 'admin.month' | resource }}</label>
           <input id="game-month" formControlName="month" type="number" min="1" max="12" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label" for="game-day">Day</label>
+          <label class="datetime-label" for="game-day">{{ 'admin.day' | resource }}</label>
           <input id="game-day" formControlName="day" type="number" min="1" max="31" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label" for="game-hour">Hour</label>
+          <label class="datetime-label" for="game-hour">{{ 'admin.hour' | resource }}</label>
           <input id="game-hour" formControlName="hour" type="number" min="0" max="23" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label" for="game-minute">Min</label>
+          <label class="datetime-label" for="game-minute">{{ 'admin.minuteShort' | resource }}</label>
           <input id="game-minute" formControlName="minute" type="number" step="15" min="0" max="45" class="form-input small" />
         </div>
       </div>
     </div>
 
     <button (click)="addBowlGame()" type="button" class="submit-button" [disabled]="availableSchools.length < 2">
-      Add Bowl Game
+      {{ 'admin.addBowlGame.submit' | resource }}
     </button>
   </form>
 
   <p *ngIf="availableSchools.length < 2" class="empty-message">
-    No two schools are available for a new bowl game.
+    {{ 'admin.addBowlGame.noSchools' | resource }}
   </p>
 </div>

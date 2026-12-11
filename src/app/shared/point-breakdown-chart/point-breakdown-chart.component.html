@@ -1,5 +1,5 @@
 <div class="chart-card" [class.legend-right]="legendPosition === 'right'">
-  <h3 class="chart-title">Point Values</h3>
+  <h3 class="chart-title">{{ 'shared.pointValues' | resource }}</h3>
 
   <div class="chart-container">
     <div class="pie-chart" [style.background]="getPointBreakdownGradient()"></div>

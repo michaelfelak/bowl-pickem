@@ -8,6 +8,7 @@ import { Entry, PickModel, Game } from '../shared/services/bowl.model';
 import { SkyWaitService, SkyAlertModule } from '@skyux/indicators';
 import * as dayjs from 'dayjs';
 import { SettingsService } from '../shared/services/settings.service';
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 
 interface EntryWithEditable extends Entry {
   isEditable?: boolean;
@@ -16,7 +17,7 @@ interface EntryWithEditable extends Entry {
 @Component({
   standalone: true,
   selector: 'app-my-entries',
-  imports: [CommonModule, RouterModule, SkyAlertModule],
+  imports: [CommonModule, RouterModule, SkyAlertModule, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './my-entries.component.html',
   styleUrls: ['./my-entries.component.scss'],
@@ -34,6 +35,7 @@ export class MyEntriesComponent implements OnInit {
   public email: string = '';
   public competingSince: number | null = null;
   public totalEntries: number = 0;
+  public showIncompleteEntryWarning = false;
 
   constructor(
     private titleService: Title,
@@ -103,6 +105,7 @@ export class MyEntriesComponent implements OnInit {
         }));
         this.totalEntries = this.entries.length;
         this.updateCompetingSince();
+        this.loadIncompleteEntryWarning();
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       },
@@ -110,6 +113,28 @@ export class MyEntriesComponent implements OnInit {
         this.handleError('Failed to load entries');
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
+      },
+    });
+  }
+
+  private loadIncompleteEntryWarning(): void {
+    const userId = this.authService.getCurrentUserId();
+    if (!userId) {
+      this.showIncompleteEntryWarning = false;
+      return;
+    }
+
+    this.bowlService.getStandings(this.currentYear).subscribe({
+      next: (standings) => {
+        const userIdNumber = Number(userId);
+        this.showIncompleteEntryWarning = standings.some(
+          (entry) =>
+            entry.user_id === userIdNumber &&
+            (entry.possible_points ?? 0) < 92
+        );
+      },
+      error: () => {
+        this.showIncompleteEntryWarning = false;
       },
     });
   }

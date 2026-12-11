@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { BowlService } from '../../shared/services/bowl.service';
 import { AuthService } from '../../shared/services/auth.service';
@@ -20,7 +21,7 @@ import { PointBreakdownChartComponent } from '../../shared/point-breakdown-chart
 @Component({
   standalone: true,
   selector: 'app-bowl-picks-flyout',
-  imports: [CommonModule, StatusIndicatorComponent, SchoolLogoComponent, PointBreakdownChartComponent],
+  imports: [CommonModule, StatusIndicatorComponent, SchoolLogoComponent, PointBreakdownChartComponent, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './bowl-picks-flyout.component.html',
   styleUrls: ['./bowl-picks-flyout.component.scss'],

@@ -1,49 +1,49 @@
 <div class="add-blog-container">
   <form [formGroup]="blogForm">
     <div class="form-group">
-      <label for="title">Blog Title (Optional)</label>
+      <label for="title">{{ 'admin.addBlog.titleOptional' | resource }}</label>
       <input
         id="title"
         type="text"
         formControlName="title"
-        placeholder="Enter blog title or leave blank for default date title"
+        [placeholder]="'admin.addBlog.titlePlaceholder' | resource"
         class="form-control"
       />
     </div>
 
     <div class="form-group">
-      <label for="postedBy">Posted By <span class="required">*</span></label>
+      <label for="postedBy">{{ 'admin.addBlog.postedBy' | resource }} <span class="required">*</span></label>
       <input
         id="postedBy"
         type="text"
         formControlName="postedBy"
-        placeholder="Your name or identifier"
+        [placeholder]="'admin.addBlog.postedByPlaceholder' | resource"
         class="form-control"
         required
       />
       <small class="error" *ngIf="blogForm.get('postedBy')?.hasError('required') && blogForm.get('postedBy')?.touched">
-        Posted by field is required
+        {{ 'admin.addBlog.postedByRequired' | resource }}
       </small>
     </div>
 
     <div class="form-group">
-      <label for="body">Blog Content <span class="required">*</span></label>
+      <label for="body">{{ 'admin.addBlog.content' | resource }} <span class="required">*</span></label>
       <textarea
         id="body"
         formControlName="body"
-        placeholder="Enter your blog content here (supports line breaks)"
+        [placeholder]="'admin.addBlog.contentPlaceholder' | resource"
         class="form-control textarea"
         rows="15"
         required
       ></textarea>
       <small class="character-count">
-        {{ blogForm.get('body')?.value?.length || 0 }} characters
+        {{ blogForm.get('body')?.value?.length || 0 }} {{ 'admin.addBlog.characters' | resource }}
       </small>
       <small class="error" *ngIf="blogForm.get('body')?.hasError('required') && blogForm.get('body')?.touched">
-        Blog content is required
+        {{ 'admin.addBlog.contentRequired' | resource }}
       </small>
       <small class="error" *ngIf="blogForm.get('body')?.hasError('minlength') && blogForm.get('body')?.touched">
-        Blog content must be at least 10 characters
+        {{ 'admin.addBlog.contentMinLength' | resource }}
       </small>
     </div>
 
@@ -62,7 +62,7 @@
         [disabled]="isSubmitting || blogForm.invalid"
         class="btn btn-primary"
       >
-        {{ isSubmitting ? 'Posting...' : 'Post Blog' }}
+        {{ (isSubmitting ? 'admin.addBlog.posting' : 'admin.addBlog.post') | resource }}
       </button>
       <button
         type="button"
@@ -70,7 +70,7 @@
         [disabled]="isSubmitting"
         class="btn btn-secondary"
       >
-        Clear
+        {{ 'admin.clear' | resource }}
       </button>
     </div>
   </form>

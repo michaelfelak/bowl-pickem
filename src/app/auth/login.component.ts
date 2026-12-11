@@ -4,11 +4,12 @@ import { AuthService } from '../shared/services/auth.service';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ResourcePipe],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })

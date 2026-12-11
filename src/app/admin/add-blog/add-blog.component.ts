@@ -10,11 +10,12 @@ import {
 import { BowlService } from '../../shared/services/bowl.service';
 import { SettingsService } from '../../shared/services/settings.service';
 import { BlogEntry } from '../../shared/services/bowl.model';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-add-blog',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ResourcePipe],
   templateUrl: './add-blog.component.html',
   styleUrls: ['./add-blog.component.scss'],
 })

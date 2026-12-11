@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
@@ -5,7 +6,7 @@ import { Title } from '@angular/platform-browser';
 @Component({
   standalone: true,
   selector: 'app-timeline',
-  imports: [CommonModule],
+  imports: [CommonModule, ResourcePipe],
   templateUrl: './timeline.component.html',
   styleUrls: ['./timeline.component.scss'],
 })

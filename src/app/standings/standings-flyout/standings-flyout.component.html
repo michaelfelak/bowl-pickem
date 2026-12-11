@@ -1,18 +1,18 @@
 <main>
-  <div *ngIf="isAdmin" class="admin-badge">ADMIN VIEW</div>
-  <div *ngIf="isUserOwnEntry" class="my-entry-badge">MY ENTRY</div>
+  <div *ngIf="isAdmin" class="admin-badge">{{ 'common.adminView' | resource }}</div>
+  <div *ngIf="isUserOwnEntry" class="my-entry-badge">{{ 'common.myEntry' | resource }}</div>
   
   <div class="flyout-header">
     <h2 class="entry-name">{{ name }}</h2>
     <div class="total-points">
-      <span class="label">Total Points:</span>
+      <span class="label">{{ 'common.totalPoints' | resource }}</span>
       <span class="points-value">{{ points }}</span>
     </div>
   </div>
 
   <!-- Championship Game Section -->
   <div *ngIf="hasPlayoffPicks" class="championship-section">
-    <h3 class="section-title">Championship Game</h3>
+    <h3 class="section-title">{{ 'common.championshipGame' | resource }}</h3>
 
     <div class="playoff-pick">
       <div class="playoff-matchup">
@@ -20,7 +20,7 @@
           <app-status-indicator [value]="playoffPicks.school_1_correct" />
           <app-school-logo [schoolName]="playoffPicks.school_1" [logoId]="playoffPicks.school_1_logo_id"></app-school-logo>
         </div>
-        <span class="vs-text">vs</span>
+        <span class="vs-text">{{ 'common.vs' | resource }}</span>
         <div class="team-pick">
           <app-status-indicator [value]="playoffPicks.school_2_correct" />
           <app-school-logo [schoolName]="playoffPicks.school_2" [logoId]="playoffPicks.school_2_logo_id"></app-school-logo>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="playoff-pick">
-      <h4 class="champion-title">National Champion</h4>
+      <h4 class="champion-title">{{ 'common.nationalChampion' | resource }}</h4>
       <div class="champion-matchup">
         <div class="team-pick">
           <app-status-indicator [value]="playoffPicks.champion_correct" />
@@ -41,16 +41,16 @@
 
   <!-- Bowl Picks Table -->
   <div class="picks-section">
-    <h3 class="section-title">Bowl Game Picks</h3>
+    <h3 class="section-title">{{ 'common.bowlGamePicks' | resource }}</h3>
 
     <div class="table-wrapper">
       <table class="picks-table">
         <thead>
           <tr>
-            <th class="bowl-col">Bowl</th>
-            <th class="pick-col">Team 1</th>
-            <th class="pick-col">Team 2</th>
-            <th class="points-col">Points</th>
+            <th class="bowl-col">{{ 'common.bowl' | resource }}</th>
+            <th class="pick-col">{{ 'common.team1' | resource }}</th>
+            <th class="pick-col">{{ 'common.team2' | resource }}</th>
+            <th class="points-col">{{ 'common.points' | resource }}</th>
           </tr>
         </thead>
         <tbody>
@@ -108,7 +108,7 @@
         </tbody>
       </table>
       <div *ngIf="picks.length === 0" class="no-games-message">
-        <p>No bowl games have been played yet.</p>
+        <p>{{ 'common.noBowlGamesPlayed' | resource }}</p>
       </div>
     </div>
   </div>

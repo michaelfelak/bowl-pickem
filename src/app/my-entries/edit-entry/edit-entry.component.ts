@@ -15,7 +15,7 @@ import {
   Entry,
   PickModel,
   Game,
-  PlayoffPickFlyout,
+  PlayoffPick,
   PlayoffPickRequest,
   PlayoffSchool,
 } from '../../shared/services/bowl.model';
@@ -26,12 +26,14 @@ import {
 import { SkyWaitService, SkyAlertModule } from '@skyux/indicators';
 import * as dayjs from 'dayjs';
 import { SettingsService } from '../../shared/services/settings.service';
+import { BONUS_GAMES } from '../../shared/constants/bowl.constants';
 import {
   EditConfirmationComponent,
   EditChange,
 } from './edit-confirmation/edit-confirmation.component';
 import { SkyToastModule, SkyToastService, SkyToastType } from '@skyux/toast';
 import { Observable, of, take } from 'rxjs';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 interface EditablePick extends PickModel {
   gameLabel?: string;
@@ -53,6 +55,7 @@ interface EditablePick extends PickModel {
     SkyAlertModule,
     EditConfirmationComponent,
     SkyToastModule,
+    ResourcePipe,
   ],
   providers: [SettingsService, PicksValidationService, SkyToastService],
   templateUrl: './edit-entry.component.html',
@@ -62,7 +65,7 @@ export class EditEntryComponent implements OnInit {
   public entry: Entry | null = null;
   public picks: EditablePick[] = [];
   public games: Game[] = [];
-  public playoffPicks: PlayoffPickFlyout = {};
+  public playoffPick: PlayoffPick | null = null;
   public playoffSchools: PlayoffSchool[] = [];
   public playoffSchoolsA: PlayoffSchool[] = [];
   public playoffSchoolsB: PlayoffSchool[] = [];
@@ -93,7 +96,6 @@ export class EditEntryComponent implements OnInit {
   public maxFivePointGames: number = 5;
   public maxTenPointGames: number = 1;
   public totalPossiblePoints: number = 0;
-  public readonly maxPossiblePoints = 92;
 
   // Form
   pickForm = this.formBuilder.group({
@@ -195,15 +197,11 @@ export class EditEntryComponent implements OnInit {
       this.bowlService.getGames(this.currentYear).toPromise(),
       this.bowlService.getEntryWithPicks(this.entryId).toPromise(),
       this.bowlService.getPlayoffSchools(this.currentYear).toPromise(),
-      this.bowlService
-        .getPlayoffPickForFlyout(this.entryId)
-        .toPromise()
-        .catch(() => null),
     ])
-      .then(([games, entryData, playoffSchools, playoffData]) => {
+      .then(([games, entryData, playoffSchools]) => {
         this.games = games || [];
         this.entry = entryData;
-        this.playoffPicks = playoffData || {};
+        this.playoffPick = entryData?.playoff_pick || null;
         this.setPlayoffSchools(playoffSchools || []);
         this.setPlayoffFormValues();
         this.processPicks(entryData?.picks || []);
@@ -277,14 +275,10 @@ export class EditEntryComponent implements OnInit {
   }
 
   private setPlayoffFormValues(): void {
-    const school1 = this.findPlayoffSchool(this.playoffPicks.school_1);
-    const school2 = this.findPlayoffSchool(this.playoffPicks.school_2);
-    const champion = this.findPlayoffSchool(this.playoffPicks.champion);
-
     this.playoffForm.patchValue({
-      school1: school1?.school_id || 0,
-      school2: school2?.school_id || 0,
-      champion: champion?.school_id || 0,
+      school1: this.playoffPick?.school1_id || 0,
+      school2: this.playoffPick?.school2_id || 0,
+      champion: this.playoffPick?.champion_school_id || 0,
     }, { emitEvent: false });
   }
 
@@ -311,6 +305,7 @@ export class EditEntryComponent implements OnInit {
             disabled: !pick.isEditable,
           }),
           gameLabel: new FormControl(pick.gameLabel),
+          bowlName: new FormControl(pick.bowl_name),
           gameTime: new FormControl(pick.gameTime),
           isEditable: new FormControl(pick.isEditable),
           hasStarted: new FormControl(pick.hasStarted),
@@ -325,6 +320,17 @@ export class EditEntryComponent implements OnInit {
    */
   private getGameLabel(pick: PickModel): string {
     return `${pick.bowl_name} Bowl`;
+  }
+
+  public isTenPointGame(bowlName?: string): boolean {
+    const normalizedName = bowlName
+      ?.replace(/\s+bowl$/i, '')
+      .trim()
+      .toLowerCase();
+
+    return !!normalizedName && BONUS_GAMES.some(
+      (bonusGame) => bonusGame.toLowerCase() === normalizedName
+    );
   }
 
   /**
@@ -430,17 +436,6 @@ export class EditEntryComponent implements OnInit {
     return points;
   }
 
-  private findPlayoffSchool(name?: string): PlayoffSchool | undefined {
-    const normalizedName = name?.trim().toLowerCase();
-    if (!normalizedName) {
-      return undefined;
-    }
-
-    return this.playoffSchools.find(
-      (school) => school.school_name.trim().toLowerCase() === normalizedName
-    );
-  }
-
   /**
    * Calculate the total points value for all picks in the form
    */
@@ -474,7 +469,7 @@ export class EditEntryComponent implements OnInit {
       total += points;
     });
 
-    return total;
+    return total + (this.playoffSchools.length > 0 ? 9 : 0);
   }
 
   /**
@@ -694,14 +689,11 @@ export class EditEntryComponent implements OnInit {
   }
 
   private hasPlayoffPicksChanged(): boolean {
-    const school1 = this.findPlayoffSchool(this.playoffPicks.school_1);
-    const school2 = this.findPlayoffSchool(this.playoffPicks.school_2);
-    const champion = this.findPlayoffSchool(this.playoffPicks.champion);
-
     return (
-      Number(this.playoffForm.value.school1) !== (school1?.school_id || 0) ||
-      Number(this.playoffForm.value.school2) !== (school2?.school_id || 0) ||
-      Number(this.playoffForm.value.champion) !== (champion?.school_id || 0)
+      Number(this.playoffForm.value.school1) !== (this.playoffPick?.school1_id || 0) ||
+      Number(this.playoffForm.value.school2) !== (this.playoffPick?.school2_id || 0) ||
+      Number(this.playoffForm.value.champion) !==
+        (this.playoffPick?.champion_school_id || 0)
     );
   }
 

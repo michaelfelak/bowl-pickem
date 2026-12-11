@@ -15,6 +15,7 @@ import { SkyWaitService, SkyAlertModule } from '@skyux/indicators';
 import { StatusIndicatorComponent } from '../../shared/status-indicator/status-indicator.component';
 import * as dayjs from 'dayjs';
 import { SettingsService } from '../../shared/services/settings.service';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 interface PickDisplay extends CompletedPick {
   gameLabel?: string;
@@ -30,6 +31,7 @@ interface PickDisplay extends CompletedPick {
     RouterModule,
     SkyAlertModule,
     StatusIndicatorComponent,
+    ResourcePipe,
   ],
   providers: [SettingsService],
   templateUrl: './view-entry.component.html',

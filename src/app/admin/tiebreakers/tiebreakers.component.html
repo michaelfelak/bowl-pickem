@@ -1,8 +1,8 @@
 <table class="center">
   <tr>
-    <th class="team-check">Entry</th>
+    <th class="team-check">{{ 'admin.tiebreakers.entry' | resource }}</th>
     <!-- <th class="team-name">Highest Scoring Bowl</th> -->
-    <th class="team-name">Total Points</th>
+    <th class="team-name">{{ 'admin.tiebreakers.totalPoints' | resource }}</th>
   </tr>
   <tr *ngFor="let tiebreaker of tiebreakers">
     <td class="team-name">

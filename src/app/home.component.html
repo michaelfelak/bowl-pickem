@@ -1,7 +1,16 @@
 <main>
   <div class="container">
-    <h1 class="header">Bowl Pick'em XIV - 2026</h1>
-    <p class="subtitle">Presented by <a href="https://www.lookawayinn.com/" target="_blank" rel="noopener noreferrer">Lookaway Inn</a></p>
+    <div
+      *ngIf="showIncompleteEntryWarning"
+      class="incomplete-entry-warning"
+      role="alert"
+    >
+      {{ 'home.incompleteEntryWarningPrefix' | resource }}
+      <a routerLink="/my-entries">{{ 'home.myProfileLink' | resource }}</a>
+      {{ 'home.incompleteEntryWarningSuffix' | resource }}
+    </div>
+    <h1 class="header">{{ 'home.title' | resource }}</h1>
+    <p class="subtitle">{{ 'home.presentedBy' | resource }} <a href="https://www.lookawayinn.com/" target="_blank" rel="noopener noreferrer">Lookaway Inn</a></p>
     
     <div class="blog-section">
       <app-daily-blog></app-daily-blog>

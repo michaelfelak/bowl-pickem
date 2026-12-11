@@ -20,11 +20,12 @@ import { CommonModule } from '@angular/common';
 import { SkyRepeaterModule } from '@skyux/lists';
 import { SettingsService } from 'src/app/shared/services/settings.service';
 import { SkyToastService, SkyToastType } from '@skyux/toast';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-update-scores',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './update-scores.component.html',
   styleUrls: ['./update-scores.component.scss'],

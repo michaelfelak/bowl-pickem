@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-about',
+  imports: [ResourcePipe],
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss'],
 })

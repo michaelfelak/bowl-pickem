@@ -15,11 +15,12 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { SettingsService } from 'src/app/shared/services/settings.service';
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-add-bowl-game',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ResourcePipe],
   providers: [SettingsService],
   templateUrl: './add-bowl-game.component.html',
   styleUrls: ['./add-bowl-game.component.scss'],

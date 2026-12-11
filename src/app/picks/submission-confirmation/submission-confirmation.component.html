@@ -1,21 +1,21 @@
 <div class="confirmation-modal-overlay" (click)="onCancel()">
   <div class="confirmation-modal" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h2>Confirm Your Entry Submission</h2>
+      <h2>{{ 'submissionConfirmation.title' | resource }}</h2>
       <button class="close-btn" (click)="onCancel()">&times;</button>
     </div>
     
     <div class="modal-content">
       <!-- Entry Name -->
       <div class="section">
-        <h3>Entry Name</h3>
+        <h3>{{ 'common.entryName' | resource }}</h3>
         <p class="entry-name">{{ entryName }}</p>
       </div>
 
       <!-- Games Picked Summary -->
       <div class="section">
-        <h3>Games Picked</h3>
-        <p class="game-summary">{{ totalGamesPicked }} of {{ totalGames }} games selected ({{ calculatePickedPoints() }} possible points)</p>
+        <h3>{{ 'submissionConfirmation.gamesPicked' | resource }}</h3>
+        <p class="game-summary">{{ totalGamesPicked }} of {{ totalGames }} {{ 'submissionConfirmation.gamesSelected' | resource }} ({{ calculatePickedPoints() }} {{ 'submissionConfirmation.possiblePoints' | resource }})</p>
         <div *ngIf="!allGamesPicked" class="warning">
           ⚠️ You have not picked all games
         </div>
@@ -23,11 +23,11 @@
 
       <!-- Championship Game Selection -->
       <div *ngIf="championshipParticipant1 || championshipParticipant2 || champion" class="section">
-        <h3>Championship Picks</h3>
+        <h3>{{ 'picks.championshipPicks' | resource }}</h3>
         <div class="championship-picks">
           <!-- Championship Game Participants -->
           <div class="championship-category" *ngIf="championshipParticipant1 || championshipParticipant2">
-            <h4>Championship Game Participants</h4>
+            <h4>{{ 'submissionConfirmation.championshipParticipants' | resource }}</h4>
             <ul>
               <li *ngIf="championshipParticipant1">
                 <strong>{{ championshipParticipant1 }}</strong>
@@ -40,7 +40,7 @@
 
           <!-- National Champion -->
           <div class="championship-category" *ngIf="champion">
-            <h4>National Champion</h4>
+            <h4>{{ 'common.nationalChampion' | resource }}</h4>
             <ul>
               <li>
                 <strong>{{ champion }}</strong>
@@ -50,11 +50,11 @@
         </div>
       </div>
       <div class="section">
-        <h3>Bonus Point Winners</h3>
+        <h3>{{ 'submissionConfirmation.bonusWinners' | resource }}</h3>
         <div class="bonus-games">
           <!-- 10 Point Winner (singular) -->
           <div class="bonus-category" *ngIf="tenPointGames.length > 0">
-            <h4>10-Point Winner</h4>
+            <h4>{{ 'submissionConfirmation.tenPointWinner' | resource }}</h4>
             <ul>
               <li *ngFor="let game of tenPointGames">
                 {{ game.bowl_name }} Bowl: <strong>{{ game.team_1_picked ? game.team_1_name : game.team_2_name }}</strong>
@@ -64,7 +64,7 @@
 
           <!-- 5 Point Winners -->
           <div class="bonus-category" *ngIf="fivePointGames.length > 0">
-            <h4>5-Point Winners ({{ fivePointGames.length }})</h4>
+            <h4>{{ 'submissionConfirmation.fivePointWinners' | resource }} ({{ fivePointGames.length }})</h4>
             <ul>
               <li *ngFor="let game of fivePointGames">
                 {{ game.bowl_name }} Bowl: <strong>{{ game.team_1_picked ? game.team_1_name : game.team_2_name }}</strong>
@@ -74,7 +74,7 @@
 
           <!-- 3 Point Winners -->
           <div class="bonus-category" *ngIf="threePointGames.length > 0">
-            <h4>3-Point Winners ({{ threePointGames.length }})</h4>
+            <h4>{{ 'submissionConfirmation.threePointWinners' | resource }} ({{ threePointGames.length }})</h4>
             <ul>
               <li *ngFor="let game of threePointGames">
                 {{ game.bowl_name }} Bowl: <strong>{{ game.team_1_picked ? game.team_1_name : game.team_2_name }}</strong>
@@ -84,21 +84,21 @@
 
           <!-- No bonus games message -->
           <p *ngIf="tenPointGames.length === 0 && fivePointGames.length === 0 && threePointGames.length === 0" class="no-bonus">
-            No bonus point games selected
+            {{ 'submissionConfirmation.noBonusGames' | resource }}
           </p>
         </div>
       </div>
 
       <!-- Total Points -->
       <div class="section total-points">
-        <h3>Total Possible Points</h3>
+        <h3>{{ 'picks.totalPossiblePoints' | resource }}</h3>
         <p class="points-value">{{ totalPossiblePoints }}</p>
       </div>
     </div>
 
     <div class="modal-footer">
-      <button class="btn btn-cancel" (click)="onCancel()">Cancel</button>
-      <button class="btn btn-confirm" (click)="onConfirm()">Confirm & Submit</button>
+      <button class="btn btn-cancel" (click)="onCancel()">{{ 'common.cancel' | resource }}</button>
+      <button class="btn btn-confirm" (click)="onConfirm()">{{ 'submissionConfirmation.confirmSubmit' | resource }}</button>
     </div>
   </div>
 </div>

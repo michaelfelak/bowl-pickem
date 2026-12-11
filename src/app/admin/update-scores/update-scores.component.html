@@ -1,14 +1,14 @@
 <table class="center scores-table">
   <thead>
     <tr>
-      <th class="team-check hide-mobile">Game</th>
-      <th class="team-check">Bowl Game</th>
-      <th class="team-name hide-mobile">Date/Time</th>
-      <th class="team-name">Team 1</th>
-      <th class="team-check">Score</th>
-      <th class="team-name">Team 2</th>
-      <th class="team-check">Score</th>
-      <th class="team-check">Action</th>
+      <th class="team-check hide-mobile">{{ 'admin.scores.game' | resource }}</th>
+      <th class="team-check">{{ 'admin.scores.bowlGame' | resource }}</th>
+      <th class="team-name hide-mobile">{{ 'admin.scores.dateTime' | resource }}</th>
+      <th class="team-name">{{ 'admin.scores.team1' | resource }}</th>
+      <th class="team-check">{{ 'admin.scores.score' | resource }}</th>
+      <th class="team-name">{{ 'admin.scores.team2' | resource }}</th>
+      <th class="team-check">{{ 'admin.scores.score' | resource }}</th>
+      <th class="team-check">{{ 'admin.action' | resource }}</th>
     </tr>
   </thead>
   <tbody>
@@ -48,7 +48,7 @@
           </td>
           <td class="team-check" data-label="Action">
             <button type="button" (click)="updateBowlScore(bowl.game_id!)" class="update-btn">
-              Update
+              {{ 'admin.update' | resource }}
             </button>
           </td>
         </tr>

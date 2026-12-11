@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PickModel } from '../../shared/services/bowl.model';
@@ -21,7 +22,7 @@ export interface SubmissionConfirmationData {
 @Component({
   standalone: true,
   selector: 'app-submission-confirmation',
-  imports: [CommonModule],
+  imports: [CommonModule, ResourcePipe],
   templateUrl: './submission-confirmation.component.html',
   styleUrls: ['./submission-confirmation.component.scss'],
 })

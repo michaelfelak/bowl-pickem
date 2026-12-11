@@ -1,3 +1,4 @@
+import { ResourcePipe } from '../shared/pipes/resource.pipe';
 import { Component, OnInit, Input } from '@angular/core';
 import { BowlService } from '../shared/services/bowl.service';
 import {
@@ -24,6 +25,7 @@ import { PickSummaryComponent } from './pick-summary/pick-summary.component';
 import { CommonModule } from '@angular/common';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SettingsService } from '../shared/services/settings.service';
+import { BONUS_GAMES } from '../shared/constants/bowl.constants';
 import { AuthService } from '../shared/services/auth.service';
 import { Router } from '@angular/router';
 import { SubmissionConfirmationComponent } from './submission-confirmation/submission-confirmation.component';
@@ -42,6 +44,7 @@ import { SchoolLogoComponent } from '../shared/school-logo/school-logo.component
     SkyInputBoxModule,
     SubmissionConfirmationComponent,
     SchoolLogoComponent,
+    ResourcePipe,
   ],
   providers: [SettingsService, SkyToastService],
   templateUrl: './picks.component.html',
@@ -1033,5 +1036,15 @@ export class PicksComponent implements OnInit {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     return shuffled.slice(0, count);
+  }
+  public isTenPointGame(bowlName?: string): boolean {
+    const normalizedName = bowlName
+      ?.replace(/\s+bowl$/i, '')
+      .trim()
+      .toLowerCase();
+
+    return !!normalizedName && BONUS_GAMES.some(
+      (bonusGame) => bonusGame.toLowerCase() === normalizedName
+    );
   }
 }

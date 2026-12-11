@@ -1,11 +1,11 @@
 <main *ngIf="!hideAllScores">
   <!-- Today's Games Section -->
   <div class="games-section">
-    <h1 class="header">Today's Bowl Games</h1>
+    <h1 class="header">{{ 'bowlScores.todaysGames' | resource }}</h1>
 
     <!-- Empty State - No Games Today -->
     <div *ngIf="todaysGames.length === 0" class="empty-state">
-      <p>No games scheduled for today.</p>
+      <p>{{ 'bowlScores.noGamesToday' | resource }}</p>
     </div>
 
     <!-- Today's Games Table -->
@@ -84,11 +84,11 @@
 
   <!-- Upcoming Games Section -->
   <div class="games-section">
-    <h1 class="header">Upcoming Bowl Games</h1>
+    <h1 class="header">{{ 'bowlScores.upcomingGames' | resource }}</h1>
 
     <!-- Empty State - No Upcoming Games -->
     <div *ngIf="upcomingGames.length === 0" class="empty-state">
-      <p>No upcoming games scheduled.</p>
+      <p>{{ 'bowlScores.noUpcomingGames' | resource }}</p>
     </div>
 
     <!-- Upcoming Games Table -->
@@ -137,11 +137,11 @@
 
   <!-- Bowl Scores Section -->
   <div class="games-section">
-    <h1 class="header">Completed Bowl Games</h1>
+    <h1 class="header">{{ 'bowlScores.completedGames' | resource }}</h1>
 
     <!-- Empty State - No Game Results -->
     <div *ngIf="gameResults.length === 0" class="empty-state">
-      <p>No completed games yet.</p>
+      <p>{{ 'bowlScores.noCompletedGames' | resource }}</p>
     </div>
 
     <!-- Bowl Scores Table -->
