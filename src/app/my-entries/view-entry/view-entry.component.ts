@@ -94,7 +94,6 @@ export class ViewEntryComponent implements OnInit {
       })
       .catch((error) => {
         this.handleError('Failed to load entry details');
-        console.error('Error loading entry:', error);
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       });

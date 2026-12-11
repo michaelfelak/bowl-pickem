@@ -37,7 +37,7 @@ export class StandingsComponent implements OnInit {
   public flyout: SkyFlyoutInstance<any> | undefined;
   public isAdmin = false;
   public currentYear = 0;
-  public years: number[] = [2025, 2024, 2023, 2022, 2021, 2020, 2019];
+  public years: number[] = [2024, 2023, 2022, 2021, 2020, 2019];
 
   public activeSort: StandingsSortKey | null = null;
   public sortDirection: SortDirection = 'descending';

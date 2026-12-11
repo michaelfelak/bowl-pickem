@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { API_CONSTANTS } from '../constants/api.constants';
 import {
   Bowl,
@@ -174,7 +175,9 @@ export class BowlService {
    * Get all entries for a specific year
    */
   public getEntries(year: number): Observable<Entry[]> {
-    return this.http.get<Entry[]>(`${this.baseUrl}entry/list/${year}`);
+    return this.http
+      .get<Entry[] | null>(`${this.baseUrl}entry/list/${year}`)
+      .pipe(map((entries) => entries ?? []));
   }
 
   /**
