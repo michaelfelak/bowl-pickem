@@ -16,6 +16,14 @@ import { ViewEntryComponent } from './my-entries/view-entry/view-entry.component
 import { EditEntryComponent } from './my-entries/edit-entry/edit-entry.component';
 import { PickBreakdownsComponent } from './pick-breakdowns/pick-breakdowns.component';
 import { TimelineComponent } from './timeline/timeline.component';
+import { AddBlogComponent } from './admin/add-blog/add-blog.component';
+import { AddBowlComponent } from './admin/add-bowl/add-bowl.component';
+import { AddBowlGameComponent } from './admin/add-bowl-game/add-bowl-game.component';
+import { AddPlayoffResultComponent } from './admin/add-playoff-result/add-playoff-result.component';
+import { AddPlayoffSchoolComponent } from './admin/add-playoff-school/add-playoff-school.component';
+import { PaidStatusComponent } from './admin/paid-status/paid-status.component';
+import { UpdateScoresComponent } from './admin/update-scores/update-scores.component';
+import { UsersComponent } from './admin/users/users.component';
 
 const routes: Routes = [
   {
@@ -62,7 +70,17 @@ const routes: Routes = [
   {
     path: 'admin',
     component: AdminComponent,
-    canActivate: [AdminRouteGuard]
+    canActivate: [AdminRouteGuard],
+    children: [
+      { path: 'blog', component: AddBlogComponent },
+      { path: 'paid-status', component: PaidStatusComponent },
+      { path: 'scores', component: UpdateScoresComponent },
+      { path: 'playoff-result', component: AddPlayoffResultComponent },
+      { path: 'add-bowl', component: AddBowlComponent },
+      { path: 'add-game', component: AddBowlGameComponent },
+      { path: 'add-school', component: AddPlayoffSchoolComponent },
+      { path: 'users', component: UsersComponent },
+    ],
   },
   {
     path: 'standings',

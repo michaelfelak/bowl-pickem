@@ -58,7 +58,13 @@
               "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
-              "namedChunks": true
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -70,7 +76,8 @@
               "browserTarget": "bowl-pickem-spa:build:production"
             },
             "development": {
-              "browserTarget": "bowl-pickem-spa:build:development"
+            "browserTarget": "bowl-pickem-spa:build:development",
+            "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
