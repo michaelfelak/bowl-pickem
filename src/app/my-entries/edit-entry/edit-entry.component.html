@@ -46,6 +46,13 @@
   <div *ngIf="!isLoading && picks.length > 0" class="picks-edit-container">
     <form [formGroup]="pickForm">
       <table class="picks-edit-table">
+        <colgroup>
+          <col class="pick-number-column" />
+          <col class="game-column" />
+          <col class="team-column" />
+          <col class="team-column" />
+          <col class="points-column" />
+        </colgroup>
         <thead>
           <tr>
             <th>#</th>
@@ -68,36 +75,40 @@
             
             <!-- Team 1 Selection -->
             <td class="team-cell">
-              <button 
-                *ngIf="pickControl.get('isEditable')?.value"
-                type="button"
-                class="team-btn"
-                [class.selected]="isTeamSelected(i, 1)"
-                (click)="togglePick(i, 1)"
-                [title]="'Select ' + pickControl.get('team_1_name')?.value"
-              >
-                {{ pickControl.get('team_1_name')?.value }}
-              </button>
-              <span *ngIf="!pickControl.get('isEditable')?.value" class="team-text">
-                {{ isTeamSelected(i, 1) ? pickControl.get('team_1_name')?.value : '-' }}
-              </span>
+              <div class="team-option">
+                <button
+                  *ngIf="pickControl.get('isEditable')?.value"
+                  type="button"
+                  class="team-btn"
+                  [class.selected]="isTeamSelected(i, 1)"
+                  (click)="togglePick(i, 1)"
+                  [title]="'Select ' + pickControl.get('team_1_name')?.value"
+                >
+                  {{ pickControl.get('team_1_name')?.value }}
+                </button>
+                <span *ngIf="!pickControl.get('isEditable')?.value" class="team-text">
+                  {{ isTeamSelected(i, 1) ? pickControl.get('team_1_name')?.value : '-' }}
+                </span>
+              </div>
             </td>
 
             <!-- Team 2 Selection -->
             <td class="team-cell">
-              <button 
-                *ngIf="pickControl.get('isEditable')?.value"
-                type="button"
-                class="team-btn"
-                [class.selected]="isTeamSelected(i, 2)"
-                (click)="togglePick(i, 2)"
-                [title]="'Select ' + pickControl.get('team_2_name')?.value"
-              >
-                {{ pickControl.get('team_2_name')?.value }}
-              </button>
-              <span *ngIf="!pickControl.get('isEditable')?.value" class="team-text">
-                {{ isTeamSelected(i, 2) ? pickControl.get('team_2_name')?.value : '-' }}
-              </span>
+              <div class="team-option">
+                <button
+                  *ngIf="pickControl.get('isEditable')?.value"
+                  type="button"
+                  class="team-btn"
+                  [class.selected]="isTeamSelected(i, 2)"
+                  (click)="togglePick(i, 2)"
+                  [title]="'Select ' + pickControl.get('team_2_name')?.value"
+                >
+                  {{ pickControl.get('team_2_name')?.value }}
+                </button>
+                <span *ngIf="!pickControl.get('isEditable')?.value" class="team-text">
+                  {{ isTeamSelected(i, 2) ? pickControl.get('team_2_name')?.value : '-' }}
+                </span>
+              </div>
             </td>
 
             <!-- Points Selection -->

@@ -100,15 +100,21 @@
     <br />
     <!-- Bowl Picks -->
     <table class="center">
+      <colgroup>
+        <col class="date-column" />
+        <col class="bowl-column" />
+        <col class="team-column" />
+        <col class="team-column" />
+        <col class="points-column" />
+      </colgroup>
       <tr>
         <th class="team-date">Date</th>
         <th class="team-name" style="border-left: 1px solid black">
           Bowl Game
         </th>
-        <th class="team-check" style="border-left: 1px solid black"></th>
-        <th class="team-name">Team 1</th>
-        <th class="team-check" style="border-left: 1px solid black"></th>
-        <th class="team-name" style="border-right: 1px solid black">Team 2</th>
+        <th class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">Team 1</th>
+        <th class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">Team 2</th>
+        <th class="mobile-team-selection" colspan="2">Winner</th>
         <th class="team-points">Points</th>
       </tr>
       <ng-container [formGroup]="pickForm">
@@ -120,27 +126,42 @@
             <td class="team-name" style="border-left: 1px solid black">
               {{ pick.bowl_name }}
             </td>
-            <td class="team-check" style="border-left: 1px solid black">
-              <sky-checkbox
-                formControlName="team1picked"
-                (change)="updateSelection(pick.game_id, 1)"
+            <td class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">
+              <div class="team-option">
+                <button
+                  type="button"
+                  class="team-pick-btn"
+                  [class.selected]="isTeamSelected(pick.game_id, 1)"
+                  (click)="selectTeam(pick.game_id, 1)"
+                >
+                  {{ pick.team_1_name }}
+                </button>
+              </div>
+            </td>
+            <td class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">
+              <div class="team-option">
+                <button
+                  type="button"
+                  class="team-pick-btn"
+                  [class.selected]="isTeamSelected(pick.game_id, 2)"
+                  (click)="selectTeam(pick.game_id, 2)"
+                >
+                  {{ pick.team_2_name }}
+                </button>
+              </div>
+            </td>
+            <td class="mobile-team-selection" colspan="2">
+              <select
+                class="mobile-team-select"
+                [value]="getSelectedTeam(pick.game_id) || ''"
+                (change)="selectTeamFromDropdown(pick.game_id, $event)"
               >
-              </sky-checkbox>
+                <option value=""></option>
+                <option value="1">{{ pick.team_1_name }}</option>
+                <option value="2">{{ pick.team_2_name }}</option>
+              </select>
             </td>
-            <td class="team-name" style="border-right: 1px solid black">
-              <app-school-logo [schoolName]="pick.team_1_name!" [logoId]="pick.team_1_logo_id"></app-school-logo>
-            </td>
-            <td class="team-check" style="border-left: 1px solid black">
-              <sky-checkbox
-                formControlName="team2picked"
-                (change)="updateSelection(pick.game_id, 2)"
-              >
-              </sky-checkbox>
-            </td>
-            <td class="team-name" style="border-right: 1px solid black">
-              <app-school-logo [schoolName]="pick.team_2_name!" [logoId]="pick.team_2_logo_id"></app-school-logo>
-            </td>
-            <td *ngIf="!pick.is_new_years_game">
+            <td class="team-points" *ngIf="!pick.is_new_years_game">
               <select formControlName="points" style="width: 50px">
                 <option
                   *ngFor="let pointValue of pointValues"
@@ -150,7 +171,7 @@
                 </option>
               </select>
             </td>
-            <td *ngIf="pick.is_new_years_game" style="width: 50px">
+            <td class="team-points" *ngIf="pick.is_new_years_game">
               <select formControlName="points">
                 <option
                   *ngFor="let pointValue of newYearsPointValues"
