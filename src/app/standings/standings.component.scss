@@ -111,6 +111,10 @@ main {
         background-color: #003008;
       }
 
+      &.current-points-col {
+        background-color: #014d0e;
+      }
+
       .sort-indicator {
         margin-left: 5px;
         font-size: 11px;
@@ -163,6 +167,10 @@ main {
 
 .points-col {
   width: 15%;
+}
+
+.current-points-col {
+  background-color: #f3ead7;
 }
 
 .entry-link {

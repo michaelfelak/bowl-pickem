@@ -8,8 +8,9 @@ main {
 }
 
 .add-bowl-game-container {
-  max-width: 600px;
-  padding: 20px;
+  max-width: 760px;
+  padding: 0;
+  font-family: 'Titillium Web', sans-serif;
 }
 
 .success-message {
@@ -22,76 +23,57 @@ main {
   font-weight: 600;
 }
 
+.error-message {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
 .form-section {
   background-color: white;
-  padding: 20px;
+  padding: 14px;
   border-radius: 4px;
   border: 1px solid #e0e0e0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 0;
   display: flex;
   flex-direction: column;
 
-  &:last-of-type {
-    margin-bottom: 10px;
+  &:nth-child(4) {
+    grid-column: 1 / -1;
   }
 }
 
 .form-label {
   font-weight: 600;
   color: #333;
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin-bottom: 4px;
+  font-size: 13px;
 }
 
-.form-dropdown {
+.form-select,
+.form-input {
   width: 100% !important;
-  display: block !important;
-
-  ::ng-deep {
-    .sky-dropdown {
-      width: 100% !important;
-    }
-
-    .sky-dropdown-button {
-      width: 100% !important;
-      padding: 10px 12px;
-      border: 1px solid #ccc !important;
-      border-radius: 4px;
-      font-family: 'Titillium Web', sans-serif;
-      background-color: white;
-      transition: border-color 0.2s ease;
-      display: block !important;
-
-      &:hover {
-        border-color: #999;
-      }
-
-      &:focus {
-        outline: none;
-        border-color: #014d0e;
-        box-shadow: 0 0 0 3px rgba(1, 77, 14, 0.1);
-      }
-    }
-  }
-}
-
-.dropdown-item-btn {
-  width: 100%;
-  text-align: left;
-  padding: 8px 12px;
-  border: none;
-  background: none;
-  cursor: pointer;
+  padding: 7px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
   font-family: 'Titillium Web', sans-serif;
   font-size: 14px;
-  color: #333;
-  transition: background-color 0.2s ease;
+  background-color: white;
 
-  &:hover {
-    background-color: #f0f0f0;
+  &:focus {
+    outline: none;
+    border-color: #014d0e;
+    box-shadow: 0 0 0 2px rgba(1, 77, 14, 0.1);
   }
 }
 
@@ -137,15 +119,15 @@ main {
 .submit-button {
   background-color: #014d0e;
   color: white;
-  padding: 12px 30px;
+  padding: 9px 18px;
   border: none;
   border-radius: 4px;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s ease;
-  margin-top: 10px;
-  width: 100%;
+  margin-top: 12px;
+  grid-column: 1 / -1;
 
   &:hover {
     background-color: #003008;
@@ -156,6 +138,28 @@ main {
   &:active {
     transform: translateY(0);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.empty-message {
+  color: #666;
+  margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+  .form-section {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group:nth-child(4) {
+    grid-column: auto;
   }
 }
 

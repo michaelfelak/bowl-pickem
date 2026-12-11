@@ -106,8 +106,10 @@ export class UpdateScoresComponent implements OnInit {
             return (a.score_1 ?? 0) < (b.score_1 ?? 0) ? -1 : 1;
           });
         },
-        (err: Error) => {
-          console.log('error reaching the web service: ', err);
+        () => {
+          this.toastService.openMessage('Unable to load scores. Please try again.', {
+            type: SkyToastType.Danger,
+          });
         }
       );
   }

@@ -25,6 +25,14 @@ export interface UserResponse {
   email: string;
 }
 
+interface AuthTokenClaims {
+  username?: string;
+  email?: string;
+  id?: string;
+  is_admin?: boolean | number | string;
+  [key: string]: unknown;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,6 +71,11 @@ export class AuthService {
         tap(response => {
           if (response.token) {
             localStorage.setItem(this.TOKEN_KEY, response.token);
+            console.info('[AuthService] Login response:', {
+              ...response,
+              token: '[redacted]',
+            });
+            console.info('[AuthService] JWT claims:', this.getDecodedToken());
             // Store email if returned in response (backend update required)
             if ((response as any).email) {
               localStorage.setItem(this.EMAIL_KEY, (response as any).email);
@@ -141,24 +154,38 @@ export class AuthService {
   }
 
   /**
-   * Check if the current user is an admin (user ID 2 or 3)
+   * Check if the current user is an admin based on the JWT user claim.
    */
   isAdmin(): boolean {
-    const userId = this.getCurrentUserId();
-    const userIdStr = userId ? userId.toString() : '';
-    return userIdStr === '2' || userIdStr === '3';
+    const decoded = this.getDecodedToken();
+    if (!decoded) {
+      return false;
+    }
+
+    const isAdmin = decoded?.is_admin;
+    const result =
+      isAdmin === true ||
+      isAdmin === 1 ||
+      isAdmin === '1' ||
+      isAdmin === 'true';
+
+    return result;
   }
 
   /**
    * Get the current user's ID from JWT token
    */
   getCurrentUserId(): string | null {
+    return this.getDecodedToken()?.id || null;
+  }
+
+  private getDecodedToken(): AuthTokenClaims | null {
     const token = this.getToken();
-    if (token && !this.jwtHelper.isTokenExpired(token)) {
-      const decoded = this.jwtHelper.decodeToken(token);
-      return decoded?.id || null;
+    if (!token || this.jwtHelper.isTokenExpired(token)) {
+      return null;
     }
-    return null;
+
+    return this.jwtHelper.decodeToken(token) as AuthTokenClaims;
   }
 
   /**
