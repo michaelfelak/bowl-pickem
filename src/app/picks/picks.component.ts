@@ -22,7 +22,7 @@ import {
 import { PicksCompletedComponent } from './picks-completed/picks-completed.component';
 import { PickSummaryComponent } from './pick-summary/pick-summary.component';
 import { CommonModule } from '@angular/common';
-import { SkyCheckboxModule, SkyInputBoxModule } from '@skyux/forms';
+import { SkyInputBoxModule } from '@skyux/forms';
 import { SettingsService } from '../shared/services/settings.service';
 import { AuthService } from '../shared/services/auth.service';
 import { Router } from '@angular/router';
@@ -39,7 +39,6 @@ import { SchoolLogoComponent } from '../shared/school-logo/school-logo.component
     PicksCompletedComponent,
     PickSummaryComponent,
     SkyAlertModule,
-    SkyCheckboxModule,
     SkyInputBoxModule,
     SubmissionConfirmationComponent,
     SchoolLogoComponent,
@@ -534,9 +533,11 @@ export class PicksComponent implements OnInit {
     if (this.games && this.bowls) {
       this.games.forEach((game: Game) => {
         const p: PickModel = {};
+        const team1 = this.schools.find((school) => school.id === game.School1ID);
+        const team2 = this.schools.find((school) => school.id === game.School2ID);
         p.game_id = game.ID;
-        p.team_1_name = this.getSchoolFromID(game.School1ID!);
-        p.team_2_name = this.getSchoolFromID(game.School2ID!);
+        p.team_1_name = team1?.name ?? '';
+        p.team_2_name = team2?.name ?? '';
         const bowl = this.getBowlFromID(game.BowlID);
         p.team_1_picked = false;
         p.team_2_picked = false;
@@ -663,6 +664,56 @@ export class PicksComponent implements OnInit {
         pickGroup.get('team1picked')?.setValue(false);
       }
     }
+  }
+
+  public selectTeam(gameId: string | undefined, teamNumber: 1 | 2): void {
+    const pickIndex = this.pickFormArray.controls.findIndex(
+      (control) => control.get('gameId')?.value === gameId
+    );
+
+    if (pickIndex === -1) return;
+
+    const pickGroup = this.pickFormArray.at(pickIndex);
+    pickGroup.get('team1picked')?.setValue(teamNumber === 1);
+    pickGroup.get('team2picked')?.setValue(teamNumber === 2);
+    this.updateSelection(gameId, teamNumber);
+  }
+
+  public isTeamSelected(gameId: string | undefined, teamNumber: 1 | 2): boolean {
+    const pickIndex = this.pickFormArray.controls.findIndex(
+      (control) => control.get('gameId')?.value === gameId
+    );
+
+    if (pickIndex === -1) return false;
+
+    return !!this.pickFormArray
+      .at(pickIndex)
+      .get(teamNumber === 1 ? 'team1picked' : 'team2picked')?.value;
+  }
+
+  public getSelectedTeam(gameId: string | undefined): string {
+    if (this.isTeamSelected(gameId, 1)) return '1';
+    if (this.isTeamSelected(gameId, 2)) return '2';
+    return '';
+  }
+
+  public selectTeamFromDropdown(gameId: string | undefined, event: Event): void {
+    const selectedTeam = (event.target as HTMLSelectElement).value;
+
+    if (selectedTeam === '') {
+      const pickIndex = this.pickFormArray.controls.findIndex(
+        (control) => control.get('gameId')?.value === gameId
+      );
+
+      if (pickIndex !== -1) {
+        const pickGroup = this.pickFormArray.at(pickIndex);
+        pickGroup.get('team1picked')?.setValue(false);
+        pickGroup.get('team2picked')?.setValue(false);
+      }
+      return;
+    }
+
+    this.selectTeam(gameId, selectedTeam === '1' ? 1 : 2);
   }
 
   public validateChampionship() {
