@@ -31,7 +31,7 @@ import {
   EditChange,
 } from './edit-confirmation/edit-confirmation.component';
 import { SkyToastModule, SkyToastService, SkyToastType } from '@skyux/toast';
-import { Observable, of } from 'rxjs';
+import { Observable, of, take } from 'rxjs';
 
 interface EditablePick extends PickModel {
   gameLabel?: string;
@@ -93,7 +93,7 @@ export class EditEntryComponent implements OnInit {
   public maxFivePointGames: number = 5;
   public maxTenPointGames: number = 1;
   public totalPossiblePoints: number = 0;
-  public readonly playoffPoints = 9;
+  public readonly maxPossiblePoints = 92;
 
   // Form
   pickForm = this.formBuilder.group({
@@ -125,11 +125,7 @@ export class EditEntryComponent implements OnInit {
     private validationService: PicksValidationService,
     private formBuilder: FormBuilder,
     private skyToastService: SkyToastService
-  ) {
-    this.settings.settings$.subscribe((settings) => {
-      this.currentYear = settings.current_year;
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
     this.entryId = this.route.snapshot.paramMap.get('id') || '';
@@ -146,7 +142,16 @@ export class EditEntryComponent implements OnInit {
       return;
     }
 
-    this.loadData();
+    this.settings.settings$.pipe(take(1)).subscribe({
+      next: (settings) => {
+        this.currentYear = settings.current_year;
+        this.loadData();
+      },
+      error: () => {
+        this.handleError('Failed to load contest settings');
+        this.isLoading = false;
+      },
+    });
   }
 
   private setupFormValueChanges(): void {
@@ -272,15 +277,9 @@ export class EditEntryComponent implements OnInit {
   }
 
   private setPlayoffFormValues(): void {
-    const school1 = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.school_1
-    );
-    const school2 = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.school_2
-    );
-    const champion = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.champion
-    );
+    const school1 = this.findPlayoffSchool(this.playoffPicks.school_1);
+    const school2 = this.findPlayoffSchool(this.playoffPicks.school_2);
+    const champion = this.findPlayoffSchool(this.playoffPicks.champion);
 
     this.playoffForm.patchValue({
       school1: school1?.school_id || 0,
@@ -410,16 +409,35 @@ export class EditEntryComponent implements OnInit {
 
     // Calculate and cache total possible points
     this.totalPossiblePoints = picksToValidate.reduce(
-      (sum, pick) => sum + pick.points,
+      (sum, pick) =>
+        sum +
+        ((pick.team_1_picked || pick.team_2_picked) ? pick.points : 0),
       0
-    ) + (this.hasPlayoffPicks ? this.playoffPoints : 0);
+    ) + this.getSelectedPlayoffPoints();
   }
 
-  public get hasPlayoffPicks(): boolean {
-    return Boolean(
-      this.playoffForm.value.school1 &&
-      this.playoffForm.value.school2 &&
-      this.playoffForm.value.champion
+  private getSelectedPlayoffPoints(): number {
+    let points = 0;
+    if (this.playoffForm.value.school1) {
+      points += 2;
+    }
+    if (this.playoffForm.value.school2) {
+      points += 2;
+    }
+    if (this.playoffForm.value.champion) {
+      points += 5;
+    }
+    return points;
+  }
+
+  private findPlayoffSchool(name?: string): PlayoffSchool | undefined {
+    const normalizedName = name?.trim().toLowerCase();
+    if (!normalizedName) {
+      return undefined;
+    }
+
+    return this.playoffSchools.find(
+      (school) => school.school_name.trim().toLowerCase() === normalizedName
     );
   }
 
@@ -676,15 +694,9 @@ export class EditEntryComponent implements OnInit {
   }
 
   private hasPlayoffPicksChanged(): boolean {
-    const school1 = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.school_1
-    );
-    const school2 = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.school_2
-    );
-    const champion = this.playoffSchools.find(
-      (school) => school.school_name === this.playoffPicks.champion
-    );
+    const school1 = this.findPlayoffSchool(this.playoffPicks.school_1);
+    const school2 = this.findPlayoffSchool(this.playoffPicks.school_2);
+    const champion = this.findPlayoffSchool(this.playoffPicks.champion);
 
     return (
       Number(this.playoffForm.value.school1) !== (school1?.school_id || 0) ||
