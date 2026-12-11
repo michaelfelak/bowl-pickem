@@ -187,17 +187,16 @@
     </table>
     <br />
     <!-- Championship and Champion Selection Section -->
-    <form [formGroup]="pickForm" class="playoff-section">
-      <h2 class="header">Championship Game</h2>
-      <div class="section-description">
-        Choose the two teams that will make the College Football Playoff Championship Game. You will receive 2 points for each correct pick.
+    <form [formGroup]="pickForm" class="submit-playoff-summary">
+      <div class="submit-playoff-header">
+        <h2>Championship Picks</h2>
+        <span>2 + 2 + 5 = 9 points</span>
       </div>
-      
-      <div class="playoff-container">
-        <div class="playoff-team-selector">
-          <label for="playoff1-select">1st Team</label>
+      <div class="submit-playoff-grid">
+        <div class="submit-playoff-item">
+          <label for="playoff1-select">Championship Game: 1st Team</label>
           <select id="playoff1-select" formControlName="playoff1">
-            <option [value]="null" disabled selected>Select team...</option>
+            <option [value]="0" disabled>Select team...</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchoolsA"
@@ -206,11 +205,10 @@
             </option>
           </select>
         </div>
-
-        <div class="playoff-team-selector">
-          <label for="playoff2-select">2nd Team</label>
+        <div class="submit-playoff-item">
+          <label for="playoff2-select">Championship Game: 2nd Team</label>
           <select id="playoff2-select" formControlName="playoff2">
-            <option [value]="null" disabled selected>Select team...</option>
+            <option [value]="0" disabled>Select team...</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchoolsB"
@@ -219,17 +217,10 @@
             </option>
           </select>
         </div>
-      </div>
-
-      <h2 class="header champion-header">National Champion</h2>
-      <div class="section-description">
-        Choose the National Champion. You will receive 5 points for picking the National Champion.
-      </div>
-
-      <div class="champion-container">
-        <div class="champion-selector">
-          <select formControlName="champion">
-            <option [value]="null" disabled selected>Select champion...</option>
+        <div class="submit-playoff-item">
+          <label for="playoff-champion-select">National Champion: 5 points</label>
+          <select id="playoff-champion-select" formControlName="champion">
+            <option [value]="0" disabled>Select champion...</option>
             <option
               [value]="school.school_id"
               *ngFor="let school of playoffSchools"
@@ -406,12 +397,12 @@
     <!-- <button (click)="selectAllTeam2()">pick all team 2s</button> -->
     <div style="text-align: center; padding-top: 20px">
       <button
-        class="sky-btn sky-btn-primary sky-margin-inline-compact"
+        class="pick-for-me-btn submit-action-btn"
         (click)="submit()"
       >
         Submit
       </button>
-      <button class="sky-btn sky-margin-inline-compact" (click)="clear()">
+      <button class="clear-action-btn submit-action-btn" (click)="clear()">
         Clear
       </button>
       <div *ngIf="submitted">Success! Thank you for submitting your entry.</div>
