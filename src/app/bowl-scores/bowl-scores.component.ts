@@ -76,16 +76,9 @@ export class BowlScoresComponent implements OnInit {
               new Date(game.game_time!).getDate() !== new Date().getDate()
             );
           });
-          // console.log(new Date().getDate());
-
-          // result.forEach((game) => {
-          //   console.log(new Date(game.game_time!).getDate());
-          // });
           this.todaysGames = result.filter((game) => {
             return new Date(game.game_time!).getDate() === new Date().getDate();
           });
-          // console.log(result);
-          // console.log(this.todaysGames);
           this.sortGamesResultsByDate();
           return this.svc.getBowlList();
         }),

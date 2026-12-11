@@ -187,7 +187,6 @@ export class EditEntryComponent implements OnInit {
       })
       .catch((error) => {
         this.handleError('Failed to load entry details');
-        console.error('Error loading entry:', error);
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       });
@@ -566,7 +565,6 @@ export class EditEntryComponent implements OnInit {
         );
       },
       error: (error) => {
-        console.error('Error updating picks:', error);
         this.isSaving = false;
         this.handleError('Failed to save your picks. Please try again.');
       },

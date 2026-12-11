@@ -108,7 +108,6 @@ export class MyEntriesComponent implements OnInit {
       },
       error: (error) => {
         this.handleError('Failed to load entries');
-        console.error('Error loading entries:', error);
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       },

@@ -71,11 +71,6 @@ export class AuthService {
         tap(response => {
           if (response.token) {
             localStorage.setItem(this.TOKEN_KEY, response.token);
-            console.info('[AuthService] Login response:', {
-              ...response,
-              token: '[redacted]',
-            });
-            console.info('[AuthService] JWT claims:', this.getDecodedToken());
             // Store email if returned in response (backend update required)
             if ((response as any).email) {
               localStorage.setItem(this.EMAIL_KEY, (response as any).email);
