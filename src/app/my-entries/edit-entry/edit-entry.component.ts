@@ -11,7 +11,14 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { BowlService } from '../../shared/services/bowl.service';
 import { AuthService } from '../../shared/services/auth.service';
-import { Entry, PickModel, Game } from '../../shared/services/bowl.model';
+import {
+  Entry,
+  PickModel,
+  Game,
+  PlayoffPickFlyout,
+  PlayoffPickRequest,
+  PlayoffSchool,
+} from '../../shared/services/bowl.model';
 import {
   PicksValidationService,
   ValidationResult,
@@ -24,6 +31,7 @@ import {
   EditChange,
 } from './edit-confirmation/edit-confirmation.component';
 import { SkyToastModule, SkyToastService, SkyToastType } from '@skyux/toast';
+import { Observable, of } from 'rxjs';
 
 interface EditablePick extends PickModel {
   gameLabel?: string;
@@ -54,6 +62,10 @@ export class EditEntryComponent implements OnInit {
   public entry: Entry | null = null;
   public picks: EditablePick[] = [];
   public games: Game[] = [];
+  public playoffPicks: PlayoffPickFlyout = {};
+  public playoffSchools: PlayoffSchool[] = [];
+  public playoffSchoolsA: PlayoffSchool[] = [];
+  public playoffSchoolsB: PlayoffSchool[] = [];
   public isLoading = true;
   public isSaving = false;
   public showError = false;
@@ -81,10 +93,17 @@ export class EditEntryComponent implements OnInit {
   public maxFivePointGames: number = 5;
   public maxTenPointGames: number = 1;
   public totalPossiblePoints: number = 0;
+  public readonly playoffPoints = 9;
 
   // Form
   pickForm = this.formBuilder.group({
     picks: new FormArray([]),
+  });
+
+  playoffForm = this.formBuilder.group({
+    school1: new FormControl(0),
+    school2: new FormControl(0),
+    champion: new FormControl(0),
   });
 
   get pickFormArray(): FormArray {
@@ -137,6 +156,12 @@ export class EditEntryComponent implements OnInit {
       }
     });
 
+    this.playoffForm.valueChanges.subscribe(() => {
+      if (!this.isLoading) {
+        this.validatePicks();
+      }
+    });
+
     // Also watch for points changes on individual controls (including disabled ones)
     this.pickFormArray.controls.forEach((control) => {
       const pointsControl = control.get('points');
@@ -164,10 +189,18 @@ export class EditEntryComponent implements OnInit {
     Promise.all([
       this.bowlService.getGames(this.currentYear).toPromise(),
       this.bowlService.getEntryWithPicks(this.entryId).toPromise(),
+      this.bowlService.getPlayoffSchools(this.currentYear).toPromise(),
+      this.bowlService
+        .getPlayoffPickForFlyout(this.entryId)
+        .toPromise()
+        .catch(() => null),
     ])
-      .then(([games, entryData]) => {
+      .then(([games, entryData, playoffSchools, playoffData]) => {
         this.games = games || [];
         this.entry = entryData;
+        this.playoffPicks = playoffData || {};
+        this.setPlayoffSchools(playoffSchools || []);
+        this.setPlayoffFormValues();
         this.processPicks(entryData?.picks || []);
         this.buildPickForm();
         this.setupFormValueChanges();
@@ -221,6 +254,39 @@ export class EditEntryComponent implements OnInit {
         isFinished: isFinished,
       };
     });
+  }
+
+  private setPlayoffSchools(schools: PlayoffSchool[]): void {
+    const leftSeeds = [1, 4, 5, 12, 8, 9];
+    const rightSeeds = [2, 3, 6, 7, 10, 11];
+
+    this.playoffSchools = schools.sort(
+      (a, b) => (a.seed_number || 0) - (b.seed_number || 0)
+    );
+    this.playoffSchoolsA = this.playoffSchools.filter((school) =>
+      leftSeeds.includes(school.seed_number)
+    );
+    this.playoffSchoolsB = this.playoffSchools.filter((school) =>
+      rightSeeds.includes(school.seed_number)
+    );
+  }
+
+  private setPlayoffFormValues(): void {
+    const school1 = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.school_1
+    );
+    const school2 = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.school_2
+    );
+    const champion = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.champion
+    );
+
+    this.playoffForm.patchValue({
+      school1: school1?.school_id || 0,
+      school2: school2?.school_id || 0,
+      champion: champion?.school_id || 0,
+    }, { emitEvent: false });
   }
 
   /**
@@ -346,6 +412,14 @@ export class EditEntryComponent implements OnInit {
     this.totalPossiblePoints = picksToValidate.reduce(
       (sum, pick) => sum + pick.points,
       0
+    ) + (this.hasPlayoffPicks ? this.playoffPoints : 0);
+  }
+
+  public get hasPlayoffPicks(): boolean {
+    return Boolean(
+      this.playoffForm.value.school1 &&
+      this.playoffForm.value.school2 &&
+      this.playoffForm.value.champion
     );
   }
 
@@ -552,23 +626,71 @@ export class EditEntryComponent implements OnInit {
 
     this.bowlService.saveEntry(entryData).subscribe({
       next: (response) => {
-        this.isSaving = false;
-        this.successMsg = 'Your picks have been updated successfully!';
-        this.showSuccess = true;
+        this.savePlayoffPicksIfChanged().subscribe({
+          next: () => {
+            this.isSaving = false;
+            this.successMsg = 'Your picks have been updated successfully!';
+            this.showSuccess = true;
 
-        this.skyToastService.openMessage(
-          'Your picks have been updated successfully!',
-          {
-            type: SkyToastType.Success,
-            autoClose: true,
-          }
-        );
+            this.skyToastService.openMessage(
+              'Your picks have been updated successfully!',
+              {
+                type: SkyToastType.Success,
+                autoClose: true,
+              }
+            );
+          },
+          error: () => {
+            this.isSaving = false;
+            this.handleError('Bowl picks were saved, but playoff picks could not be updated.');
+          },
+        });
       },
       error: (error) => {
         this.isSaving = false;
         this.handleError('Failed to save your picks. Please try again.');
       },
     });
+  }
+
+  private savePlayoffPicksIfChanged(): Observable<unknown> {
+    const school1Id = Number(this.playoffForm.value.school1);
+    const school2Id = Number(this.playoffForm.value.school2);
+    const championId = Number(this.playoffForm.value.champion);
+
+    if (!school1Id || !school2Id || !championId || !this.hasPlayoffPicksChanged()) {
+      return of(null);
+    }
+
+    const request: PlayoffPickRequest = {
+      playoff_picks: [{
+        entry_id: this.entryId,
+        school1_id: school1Id,
+        school2_id: school2Id,
+        champion_school_id: championId,
+        year: this.currentYear,
+      }],
+    };
+
+    return this.bowlService.addPlayoffPicks(request);
+  }
+
+  private hasPlayoffPicksChanged(): boolean {
+    const school1 = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.school_1
+    );
+    const school2 = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.school_2
+    );
+    const champion = this.playoffSchools.find(
+      (school) => school.school_name === this.playoffPicks.champion
+    );
+
+    return (
+      Number(this.playoffForm.value.school1) !== (school1?.school_id || 0) ||
+      Number(this.playoffForm.value.school2) !== (school2?.school_id || 0) ||
+      Number(this.playoffForm.value.champion) !== (champion?.school_id || 0)
+    );
   }
 
   /**

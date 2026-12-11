@@ -139,6 +139,74 @@
   }
 }
 
+.playoff-summary {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f4f8f5;
+  border: 1px solid #c9ddcd;
+  border-radius: 6px;
+}
+
+.playoff-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+
+  h2 {
+    margin: 0;
+    color: #014d0e;
+    font-size: 18px;
+  }
+}
+
+.playoff-summary-points {
+  color: #014d0e;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.playoff-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.playoff-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #dce8df;
+  border-radius: 4px;
+  color: #333;
+
+  small {
+    color: #666;
+    font-size: 12px;
+  }
+
+  select {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid #b8c8bc;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font: inherit;
+  }
+}
+
+.playoff-summary-label {
+  color: #666;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .picks-edit-container {
   background: white;
   border: 1px solid #e0e0e0;
@@ -466,6 +534,16 @@
     flex-direction: column;
     gap: 8px;
     align-items: flex-start;
+  }
+
+  .playoff-summary-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .playoff-summary-grid {
+    grid-template-columns: 1fr;
   }
 
   .picks-edit-table {
