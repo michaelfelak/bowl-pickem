@@ -99,95 +99,77 @@
     </form>
     <br />
     <!-- Bowl Picks -->
-    <table class="center">
+    <div class="picks-submit-container">
+      <table class="picks-submit-table">
       <colgroup>
-        <col class="date-column" />
-        <col class="bowl-column" />
+        <col class="pick-number-column" />
+        <col class="game-column" />
         <col class="team-column" />
         <col class="team-column" />
         <col class="points-column" />
       </colgroup>
-      <tr>
-        <th class="team-date">{{ 'common.date' | resource }}</th>
-        <th class="team-name" style="border-left: 1px solid black">
-          Bowl Game
-        </th>
-        <th class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">{{ 'common.team1' | resource }}</th>
-        <th class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">{{ 'common.team2' | resource }}</th>
-        <th class="mobile-team-selection" colspan="2">{{ 'common.winner' | resource }}</th>
-        <th class="team-points">{{ 'common.points' | resource }}</th>
-      </tr>
-      <ng-container [formGroup]="pickForm">
-        <ng-container formArrayName="newpicks">
-          <tr [formGroupName]="i" *ngFor="let pick of picks; let i = index" [class.alt-row]="i % 2 === 1">
-            <td class="team-date">
-              {{ pick.game_time | date : "EEE MMM dd" }}
-            </td>
-            <td class="team-name" style="border-left: 1px solid black">
-              {{ pick.bowl_name }}
-              <span *ngIf="isTenPointGame(pick.bowl_name)" class="ten-point-indicator">
-                {{ 'common.tenPointLabel' | resource }}
-              </span>
-            </td>
-            <td class="team-selection-cell desktop-team-selection" style="border-left: 1px solid black">
-              <div class="team-option">
-                <button
-                  type="button"
-                  class="team-pick-btn"
-                  [class.selected]="isTeamSelected(pick.game_id, 1)"
-                  (click)="selectTeam(pick.game_id, 1)"
-                >
-                  {{ pick.team_1_name }}
-                </button>
-              </div>
-            </td>
-            <td class="team-selection-cell desktop-team-selection" style="border-right: 1px solid black">
-              <div class="team-option">
-                <button
-                  type="button"
-                  class="team-pick-btn"
-                  [class.selected]="isTeamSelected(pick.game_id, 2)"
-                  (click)="selectTeam(pick.game_id, 2)"
-                >
-                  {{ pick.team_2_name }}
-                </button>
-              </div>
-            </td>
-            <td class="mobile-team-selection" colspan="2">
-              <select
-                class="mobile-team-select"
-                [value]="getSelectedTeam(pick.game_id) || ''"
-                (change)="selectTeamFromDropdown(pick.game_id, $event)"
-              >
-                <option value=""></option>
-                <option value="1">{{ pick.team_1_name }}</option>
-                <option value="2">{{ pick.team_2_name }}</option>
-              </select>
-            </td>
-            <td class="team-points" *ngIf="!pick.is_new_years_game">
-              <select formControlName="points" style="width: 50px">
-                <option
-                  *ngFor="let pointValue of pointValues"
-                  [ngValue]="pointValue"
-                >
-                  {{ pointValue }}
-                </option>
-              </select>
-            </td>
-            <td class="team-points" *ngIf="pick.is_new_years_game">
-              <select formControlName="points">
-                <option
-                  *ngFor="let pointValue of newYearsPointValues"
-                  [ngValue]="pointValue"
-                >
-                  {{ pointValue }}
-                </option>
-              </select>
-            </td>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ 'common.game' | resource }}</th>
+            <th colspan="2" class="team-header">{{ 'editEntry.teamSelection' | resource }}</th>
+            <th>{{ 'common.points' | resource }}</th>
           </tr>
-        </ng-container>
-      </ng-container>
-    </table>
+        </thead>
+        <tbody>
+          <ng-container [formGroup]="pickForm">
+            <ng-container formArrayName="newpicks">
+              <tr [formGroupName]="i" *ngFor="let pick of picks; let i = index">
+                <td class="pick-number">{{ i + 1 }}</td>
+                <td class="game-cell">
+                  <div class="bowl-name">
+                    {{ pick.bowl_name }}
+                    <span *ngIf="isTenPointGame(pick.bowl_name)" class="ten-point-indicator">
+                      {{ 'common.tenPointLabel' | resource }}
+                    </span>
+                  </div>
+                  <div class="game-teams">{{ pick.team_1_name }} vs {{ pick.team_2_name }}</div>
+                  <div class="game-time">
+                    <strong>{{ 'editEntry.gameTime' | resource }}:</strong>
+                    {{ pick.game_time | date : "MMM d, yyyy h:mm a" }}
+                  </div>
+                </td>
+                <td class="team-cell">
+                  <button
+                    type="button"
+                    class="team-btn"
+                    [class.selected]="isTeamSelected(pick.game_id, 1)"
+                    (click)="selectTeam(pick.game_id, 1)"
+                  >
+                    {{ pick.team_1_name }}
+                  </button>
+                </td>
+                <td class="team-cell">
+                  <button
+                    type="button"
+                    class="team-btn"
+                    [class.selected]="isTeamSelected(pick.game_id, 2)"
+                    (click)="selectTeam(pick.game_id, 2)"
+                  >
+                    {{ pick.team_2_name }}
+                  </button>
+                </td>
+                <td class="points-cell">
+                  <select formControlName="points" class="points-select">
+                    <option
+                      *ngFor="let pointValue of pick.is_new_years_game ? newYearsPointValues : pointValues"
+                      [ngValue]="pointValue"
+                    >
+                      {{ pointValue }}
+                    </option>
+                  </select>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
     <br />
     <!-- Championship and Champion Selection Section -->
     <form [formGroup]="pickForm" class="submit-playoff-summary">

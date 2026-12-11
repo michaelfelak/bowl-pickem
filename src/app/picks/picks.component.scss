@@ -319,6 +319,164 @@ table.center .points-column {
   width: 14%;
 }
 
+.picks-submit-container {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  overflow-x: auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.picks-submit-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  .pick-number-column {
+    width: 5%;
+  }
+
+  .game-column {
+    width: 30%;
+  }
+
+  .team-column {
+    width: 27.5%;
+  }
+
+  .points-column {
+    width: 10%;
+  }
+
+  thead {
+    background-color: #014d0e;
+    color: white;
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid #014d0e;
+    }
+
+    .team-header {
+      text-align: center;
+      padding: 12px 8px;
+    }
+
+    th:last-child {
+      text-align: center;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e0e0e0;
+
+      &:hover {
+        background-color: #f9f9f9;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 12px 16px;
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
+.picks-submit-table .pick-number {
+  font-weight: 600;
+  color: #666;
+  width: 40px;
+  text-align: center;
+}
+
+.picks-submit-table .game-cell {
+  .bowl-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #333;
+    margin-bottom: 6px;
+  }
+
+  .game-teams {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 4px;
+  }
+
+  .game-time {
+    font-size: 12px;
+    color: #999;
+    font-style: italic;
+  }
+}
+
+.picks-submit-table .team-cell {
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.picks-submit-table .team-btn {
+  width: 100%;
+  min-width: 100px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover {
+    border-color: #014d0e;
+    background-color: #f9f9f9;
+  }
+
+  &.selected {
+    background-color: #014d0e;
+    color: white;
+    border-color: #014d0e;
+  }
+}
+
+.picks-submit-table .points-cell {
+  text-align: center;
+  font-weight: 600;
+  color: #014d0e;
+}
+
+.picks-submit-table .points-select {
+  width: 52px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  background-color: white;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    border-color: #014d0e;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
 table.center tr:first-child {
   background-color: #014d0e;
   color: white;
@@ -603,6 +761,19 @@ table.center th {
 
   table.center td {
     padding: 8px 4px;
+  }
+
+  .picks-submit-table {
+    min-width: 760px;
+
+    thead th {
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    tbody td {
+      padding: 8px;
+    }
   }
 
   .team-name {
