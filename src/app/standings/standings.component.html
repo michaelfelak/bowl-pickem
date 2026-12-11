@@ -1,14 +1,15 @@
 <main>
-  <h1 class="header">Standings</h1>
+  <h1 class="header" i18n="@@standings.title">Standings</h1>
 
   <div class="header-info">
     <p class="info-text">
-      Click an entry name to see the entry's selections. The numbers include
+      <span i18n="@@standings.description">Click an entry name to see the entry's selections. The numbers include
       points from the championship game picks.
+      </span>
     </p>
 
     <div class="year-selector">
-      <label for="year-dropdown">Year:</label>
+      <label for="year-dropdown" i18n="@@standings.yearLabel">Year:</label>
       <sky-dropdown>
         <sky-dropdown-button id="year-dropdown">
           {{ currentYear }}
@@ -26,17 +27,17 @@
 
   <!-- User's Entries Section -->
   <div *ngIf="isLoggedIn && userEntries && userEntries.length > 0" class="user-entries-section">
-    <h2 class="section-header">Your Entries</h2>
+    <h2 class="section-header" i18n="@@standings.yourEntries">Your Entries</h2>
     <div class="table-wrapper">
       <table class="standings-table" #userEntriesTable>
         <thead>
           <tr>
-            <th class="rank-col">Rank</th>
-            <th class="name-col">Entry Name</th>
-            <th class="points-col">Current<br />Points</th>
-            <th class="points-col">Correct<br />Picks</th>
-            <th class="points-col">Remaining<br />Points</th>
-            <th class="points-col">Possible<br />Points</th>
+            <th class="rank-col" i18n="@@standings.rank">Rank</th>
+            <th class="name-col" i18n="@@standings.entryName">Entry Name</th>
+            <th class="points-col current-points-col" i18n="@@standings.currentPoints">Current<br />Points</th>
+            <th class="points-col" i18n="@@standings.correctPicks">Correct<br />Picks</th>
+            <th class="points-col" i18n="@@standings.remainingPoints">Remaining<br />Points</th>
+            <th class="points-col" i18n="@@standings.possiblePoints">Possible<br />Points</th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +55,7 @@
                 {{ pick.entry_name }}
               </button>
             </td>
-            <td class="points-col" data-label="Current Points">
+            <td class="points-col current-points-col" data-label="Current Points">
               {{ pick.current_points }}
             </td>
             <td class="points-col" data-label="Correct Picks">
@@ -78,39 +79,39 @@
       *ngIf="standings === null || standings.length === 0"
       class="empty-state"
     >
-      <p>No entries submitted</p>
+      <p i18n="@@standings.emptyState">No entries submitted</p>
     </div>
 
     <!-- Standings Table -->
     <div *ngIf="standings && standings.length > 0" class="table-wrapper">
-      <h2 *ngIf="isLoggedIn && userEntries && userEntries.length > 0" class="section-header">All Standings</h2>
+      <h2 *ngIf="isLoggedIn && userEntries && userEntries.length > 0" class="section-header" i18n="@@standings.allStandings">All Standings</h2>
       <table class="standings-table" #standingsTable>
         <thead>
           <tr>
-            <th class="rank-col">Rank</th>
-            <th class="name-col">Entry Name</th>
-            <th class="points-col sortable" (click)="sortByCurrentPoints()">
-              Current<br />Points
-              <span class="sort-indicator" *ngIf="sortCurrentPoints">
-                {{ currentPointsDesc ? "▼" : "▲" }}
+            <th class="rank-col" i18n="@@standings.rank">Rank</th>
+            <th class="name-col" i18n="@@standings.entryName">Entry Name</th>
+            <th class="points-col current-points-col sortable" (click)="sortBy('current_points')">
+              <span i18n="@@standings.currentPoints">Current<br />Points</span>
+              <span class="sort-indicator" *ngIf="isSortedBy('current_points')">
+                {{ sortDirection === "descending" ? "▼" : "▲" }}
               </span>
             </th>
-            <th class="points-col sortable" (click)="sortByCorrectPicks()">
-              Correct<br />Picks
-              <span class="sort-indicator" *ngIf="sortCorrectPicks">
-                {{ correctPicksDesc ? "▼" : "▲" }}
+            <th class="points-col sortable" (click)="sortBy('correct_picks')">
+              <span i18n="@@standings.correctPicks">Correct<br />Picks</span>
+              <span class="sort-indicator" *ngIf="isSortedBy('correct_picks')">
+                {{ sortDirection === "descending" ? "▼" : "▲" }}
               </span>
             </th>
-            <th class="points-col sortable" (click)="sortByRemainingPoints()">
-              Remaining<br />Points
-              <span class="sort-indicator" *ngIf="sortRemainingPoints">
-                {{ remainingPointsDesc ? "▼" : "▲" }}
+            <th class="points-col sortable" (click)="sortBy('remaining_points')">
+              <span i18n="@@standings.remainingPoints">Remaining<br />Points</span>
+              <span class="sort-indicator" *ngIf="isSortedBy('remaining_points')">
+                {{ sortDirection === "descending" ? "▼" : "▲" }}
               </span>
             </th>
-            <th class="points-col sortable" (click)="sortByPossiblePoints()">
-              Possible<br />Points
-              <span class="sort-indicator" *ngIf="sortPossiblePoints">
-                {{ possiblePointsDesc ? "▼" : "▲" }}
+            <th class="points-col sortable" (click)="sortBy('possible_points')">
+              <span i18n="@@standings.possiblePoints">Possible<br />Points</span>
+              <span class="sort-indicator" *ngIf="isSortedBy('possible_points')">
+                {{ sortDirection === "descending" ? "▼" : "▲" }}
               </span>
             </th>
           </tr>
@@ -130,7 +131,7 @@
                 {{ pick.entry_name }}
               </button>
             </td>
-            <td class="points-col" data-label="Current Points">
+            <td class="points-col current-points-col" data-label="Current Points">
               {{ pick.current_points }}
             </td>
             <td class="points-col" data-label="Correct Picks">

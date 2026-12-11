@@ -1,90 +1,65 @@
 <div class="add-bowl-game-container">
-  <!-- Success Message -->
   <div *ngIf="addMessage" class="success-message">
     {{ addMessage }}
   </div>
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
 
-  <!-- Form Section -->
   <form [formGroup]="formGroup" class="form-section">
-    <!-- Bowl Selection -->
     <div class="form-group">
-      <label class="form-label">Bowl</label>
-      <sky-dropdown class="form-dropdown">
-        <sky-dropdown-button>{{ selectedBowl.name }}</sky-dropdown-button>
-        <sky-dropdown-menu>
-          <sky-dropdown-item *ngFor="let bowl of bowls">
-            <button
-              type="button"
-              class="dropdown-item-btn"
-              (click)="setBowlGame(bowl.id)"
-            >
-              {{ bowl.name }}
-            </button>
-          </sky-dropdown-item>
-        </sky-dropdown-menu>
-      </sky-dropdown>
+      <label class="form-label" for="bowl">Bowl</label>
+      <select id="bowl" class="form-select" [value]="selectedBowl.id" (change)="setBowlGame($any($event.target).value)">
+        <option *ngFor="let bowl of bowls" [value]="bowl.id">{{ bowl.name }}</option>
+      </select>
     </div>
 
-    <!-- School 1 Selection -->
     <div class="form-group">
-      <label class="form-label">School 1</label>
-      <sky-dropdown class="form-dropdown">
-        <sky-dropdown-button>{{ selectedSchool1.name }}</sky-dropdown-button>
-        <sky-dropdown-menu>
-          <sky-dropdown-item *ngFor="let school of schools">
-            <button type="button" (click)="setSchool(school.id!, 1)" class="dropdown-item-btn">
-              {{ school.name }}
-            </button>
-          </sky-dropdown-item>
-        </sky-dropdown-menu>
-      </sky-dropdown>
+      <label class="form-label" for="school1">School 1</label>
+      <select id="school1" class="form-select" [value]="selectedSchool1.id" (change)="setSchool($any($event.target).value, 1)">
+        <option *ngFor="let school of availableSchools" [value]="school.id">{{ school.name }}</option>
+      </select>
     </div>
 
-    <!-- School 2 Selection -->
     <div class="form-group">
-      <label class="form-label">School 2</label>
-      <sky-dropdown class="form-dropdown">
-        <sky-dropdown-button>{{ selectedSchool2.name }}</sky-dropdown-button>
-        <sky-dropdown-menu>
-          <sky-dropdown-item *ngFor="let school of schools">
-            <button type="button" (click)="setSchool(school.id!, 2)" class="dropdown-item-btn">
-              {{ school.name }}
-            </button>
-          </sky-dropdown-item>
-        </sky-dropdown-menu>
-      </sky-dropdown>
+      <label class="form-label" for="school2">School 2</label>
+      <select id="school2" class="form-select" [value]="selectedSchool2.id" (change)="setSchool($any($event.target).value, 2)">
+        <option *ngFor="let school of schoolsForSchool2" [value]="school.id">{{ school.name }}</option>
+      </select>
     </div>
 
-    <!-- Date/Time Selection -->
     <div class="form-group">
-      <label class="form-label">Game Date & Time</label>
+      <span class="form-label">Date & Time</span>
       <div class="datetime-inputs">
         <div class="datetime-field">
-          <label class="datetime-label">Year</label>
-          <input formControlName="year" type="number" class="form-input small" />
+          <label class="datetime-label" for="game-year">Year</label>
+          <input id="game-year" formControlName="year" type="number" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label">Month</label>
-          <input formControlName="month" type="number" min="1" max="12" class="form-input small" />
+          <label class="datetime-label" for="game-month">Month</label>
+          <input id="game-month" formControlName="month" type="number" min="1" max="12" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label">Day</label>
-          <input formControlName="day" type="number" min="1" max="31" class="form-input small" />
+          <label class="datetime-label" for="game-day">Day</label>
+          <input id="game-day" formControlName="day" type="number" min="1" max="31" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label">Hour</label>
-          <input formControlName="hour" type="number" min="0" max="23" class="form-input small" />
+          <label class="datetime-label" for="game-hour">Hour</label>
+          <input id="game-hour" formControlName="hour" type="number" min="0" max="23" class="form-input small" />
         </div>
         <div class="datetime-field">
-          <label class="datetime-label">Min</label>
-          <input formControlName="minute" type="number" step="15" min="0" max="45" class="form-input small" />
+          <label class="datetime-label" for="game-minute">Min</label>
+          <input id="game-minute" formControlName="minute" type="number" step="15" min="0" max="45" class="form-input small" />
         </div>
       </div>
     </div>
 
-    <!-- Submit Button -->
-    <button (click)="addBowlGame()" type="button" class="submit-button">
+    <button (click)="addBowlGame()" type="button" class="submit-button" [disabled]="availableSchools.length < 2">
       Add Bowl Game
     </button>
   </form>
+
+  <p *ngIf="availableSchools.length < 2" class="empty-message">
+    No two schools are available for a new bowl game.
+  </p>
 </div>

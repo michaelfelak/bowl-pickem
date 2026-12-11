@@ -114,8 +114,7 @@ export class AddPlayoffResultComponent implements OnInit {
           champion: 0,
         });
       },
-      (error) => {
-        console.error('Error saving playoff results:', error);
+      () => {
         this.errorMsg = 'Failed to save playoff results. Please try again.';
         this.showError = true;
       }

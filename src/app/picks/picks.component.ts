@@ -132,11 +132,6 @@ export class PicksComponent implements OnInit {
     private router: Router,
     private skyToastService: SkyToastService
   ) {
-    
-    this.settingsService.settings$.subscribe((settings) => {
-      this.currentYear = settings.current_year;
-    });
-
     this.isAuthenticated = this.authService.isAuthenticated();
   }
 
@@ -191,12 +186,15 @@ export class PicksComponent implements OnInit {
       }
     }
 
-    this.svc
-      .getPlayoffSchools(this.currentYear)
-      .subscribe((result) => {
+    this.settingsService.settings$.subscribe((settings) => {
+      this.currentYear = settings.current_year;
+
+      this.svc
+        .getPlayoffSchools(this.currentYear)
+        .subscribe((result) => {
         const leftSeeds = [1, 4, 5, 12, 8, 9];
         const rightSeeds = [2, 3, 6, 7, 10, 11];
-        this.playoffSchools = result.sort(
+        this.playoffSchools = (result ?? []).sort(
           (a: PlayoffSchool, b: PlayoffSchool) => {
             return a.seed_number! > b.seed_number! ? 1 : -1;
           }
@@ -208,47 +206,47 @@ export class PicksComponent implements OnInit {
         this.playoffSchoolsB = this.playoffSchools.filter((x) => {
           return rightSeeds.indexOf(x.seed_number) > -1;
         });
-      });
-    this.validateChampionship();
+        });
+      this.validateChampionship();
 
-    // get schools, games, and bowls to make up the list
-    this.svc
-      .getSchools()
-      .pipe(
-        mergeMap((result: School[]) => {
-          this.schools = result;
-          this.errorMsg = 'get schools';
-          return this.svc.getGames(this.currentYear);
-        }),
-        mergeMap((result: Game[]) => {
-          this.games = result;
-          this.sortByDate();
-          this.errorMsg = 'get games';
-          return this.svc.getBowlList();
-        })
-      )
-      .subscribe(
-        (result: Bowl[]) => {
-          this.bowls = result;
-          this.buildPicks();
-          this.picks.forEach((pick) => {
-            this.pickFormArray.push(
-              this.formBuilder.group({
-                team1picked: new FormControl(false),
-                team2picked: new FormControl(false),
-                points: new FormControl(1),
-                team1name: new FormControl(pick.team_1_name),
-                team2name: new FormControl(pick.team_2_name),
-                gameId: new FormControl(pick.game_id),
-                gameTime: new FormControl(pick.game_time),
-                bowlName: new FormControl(pick.bowl_name),
-              })
-            );
-          });
+      // get schools, games, and bowls to make up the list
+      this.svc
+        .getSchools()
+        .pipe(
+          mergeMap((result: School[]) => {
+            this.schools = result ?? [];
+            this.errorMsg = 'get schools';
+            return this.svc.getGames(this.currentYear);
+          }),
+          mergeMap((result: Game[]) => {
+            this.games = result ?? [];
+            this.sortByDate();
+            this.errorMsg = 'get games';
+            return this.svc.getBowlList();
+          })
+        )
+        .subscribe(
+          (result: Bowl[]) => {
+            this.bowls = result ?? [];
+            this.buildPicks();
+            this.picks.forEach((pick) => {
+              this.pickFormArray.push(
+                this.formBuilder.group({
+                  team1picked: new FormControl(false),
+                  team2picked: new FormControl(false),
+                  points: new FormControl(1),
+                  team1name: new FormControl(pick.team_1_name),
+                  team2name: new FormControl(pick.team_2_name),
+                  gameId: new FormControl(pick.game_id),
+                  gameTime: new FormControl(pick.game_time),
+                  bowlName: new FormControl(pick.bowl_name),
+                })
+              );
+            });
 
-          // Set total games after picks are loaded
-          this.totalGames = this.picks.length;
-          this.countGamesPicked();
+            // Set total games after picks are loaded
+            this.totalGames = this.picks.length;
+            this.countGamesPicked();
 
           // this.allChampionshipPicks.forEach((pick) => {
           //   this.championshipPickFormArray.push(
@@ -266,17 +264,18 @@ export class PicksComponent implements OnInit {
           //   );
           // });
 
-          this.errorMsg = 'get bowl list';
-          this.waitSvc.endNonBlockingPageWait();
-          this.isLoading = false;
-        },
-        () => {
-          this.errorMsg =
-            'An error occurred, please e-mail toastysolutions@gmail.com to inform us of the outage: ' +
-            this.errorMsg;
-          this.showError = true;
-        }
-      );
+            this.errorMsg = 'get bowl list';
+            this.waitSvc.endNonBlockingPageWait();
+            this.isLoading = false;
+          },
+          () => {
+            this.errorMsg =
+              'An error occurred, please e-mail toastysolutions@gmail.com to inform us of the outage: ' +
+              this.errorMsg;
+            this.showError = true;
+          }
+        );
+    });
   }
 
   public selectAllTeam2() {
@@ -354,9 +353,9 @@ export class PicksComponent implements OnInit {
     const tenPointGames = this.getBonusGames(10);
 
     // Get championship school names from form values
-    const playoff1Id = this.pickForm.value.playoff1;
-    const playoff2Id = this.pickForm.value.playoff2;
-    const championId = this.pickForm.value.champion;
+    const playoff1Id = Number(this.pickForm.value.playoff1);
+    const playoff2Id = Number(this.pickForm.value.playoff2);
+    const championId = Number(this.pickForm.value.champion);
 
     const playoff1School = this.playoffSchools.find(
       (s) => s.school_id === playoff1Id
@@ -495,13 +494,13 @@ export class PicksComponent implements OnInit {
 
           // Store championship data for display
           const playoff1School = this.playoffSchools.find(
-            (s) => s.school_id === this.pickForm.value.playoff1
+            (s) => s.school_id === Number(this.pickForm.value.playoff1)
           );
           const playoff2School = this.playoffSchools.find(
-            (s) => s.school_id === this.pickForm.value.playoff2
+            (s) => s.school_id === Number(this.pickForm.value.playoff2)
           );
           const championSchool = this.playoffSchools.find(
-            (s) => s.school_id === this.pickForm.value.champion
+            (s) => s.school_id === Number(this.pickForm.value.champion)
           );
 
           this.championshipParticipant1 =

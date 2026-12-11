@@ -79,7 +79,7 @@ export interface School {
 
 export interface PlayoffSchool {
   id?: number;
-  school_name: number;
+  school_name: string;
   school_id: number;
   seed_number: number;
 }

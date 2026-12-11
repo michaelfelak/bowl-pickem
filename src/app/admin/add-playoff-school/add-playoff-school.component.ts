@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -29,7 +29,7 @@ import { SettingsService } from 'src/app/shared/services/settings.service';
   templateUrl: './add-playoff-school.component.html',
   styleUrls: ['./add-playoff-school.component.scss'],
 })
-export class AddPlayoffSchoolComponent implements OnInit {
+export class AddPlayoffSchoolComponent {
   public schools: School[] = [];
   public playoffSchools: PlayoffSchool[] = [];
   public successMsg = '';
@@ -37,7 +37,7 @@ export class AddPlayoffSchoolComponent implements OnInit {
   public errorMsg = '';
   public showError = false;
 
-  private currentYear: number = 0;
+  private currentYear = 0;
 
   public schoolForm: FormGroup<{
     school: FormControl<School | null>;
@@ -56,16 +56,13 @@ export class AddPlayoffSchoolComponent implements OnInit {
     
     this.settingsSvc.settings$.subscribe((settings) => {
       this.currentYear = settings.current_year;
+      this.loadData();
     });
-  }
-
-  public ngOnInit(): void {
-    this.loadData();
   }
 
   private loadData(): void {
     this.svc.getSchools().subscribe((result) => {
-      this.schools = result;
+      this.schools = result ?? [];
     });
 
     this.loadPlayoffSchools();
@@ -75,7 +72,7 @@ export class AddPlayoffSchoolComponent implements OnInit {
     this.svc
       .getPlayoffSchools(this.currentYear)
       .subscribe((result) => {
-        this.playoffSchools = result;
+        this.playoffSchools = result ?? [];
       });
   }
 
@@ -108,8 +105,7 @@ export class AddPlayoffSchoolComponent implements OnInit {
           seed: 1,
         });
       },
-      (error) => {
-        console.error('Error adding playoff school:', error);
+      () => {
         this.errorMsg = 'Failed to add school. Please try again.';
         this.showError = true;
       }
