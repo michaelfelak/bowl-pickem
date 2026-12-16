@@ -12,7 +12,7 @@ import { ResourcePipe } from '../pipes/resource.pipe';
         class="platform-menu-btn"
         [class.open]="showMenu"
         (click)="toggleMenu()"
-        [attr.aria-label]="'platform.switchApplication' | resource"
+        [attr.aria-label]="'platform_switchApplication' | resource"
       >
         <span></span>
         <span></span>
@@ -26,7 +26,7 @@ import { ResourcePipe } from '../pipes/resource.pipe';
           (click)="closeMenu()"
         >
           <span class="app-icon">🏈</span>
-          <span class="app-name">{{ 'platform.bowlPickem' | resource }}</span>
+          <span class="app-name">{{ 'platform_bowlPickem' | resource }}</span>
         </a>
         <div class="divider"></div>
         <a
@@ -35,7 +35,7 @@ import { ResourcePipe } from '../pipes/resource.pipe';
           (click)="closeMenu()"
         >
           <span class="app-icon">🏀</span>
-          <span class="app-name">{{ 'platform.bracketChallenge' | resource }}</span>
+          <span class="app-name">{{ 'platform_bracketChallenge' | resource }}</span>
         </a>
       </div>
       

@@ -2,17 +2,17 @@
   <!-- Error Only View -->
   <div *ngIf="showOnlyError" class="error-only-view">
     <div class="error-box">
-      <h1>{{ 'auth.authenticationError' | resource }}</h1>
+      <h1>{{ 'auth_authenticationError' | resource }}</h1>
       <p class="error-code">{{ errorMessage }}</p>
       <button type="button" class="retry-btn" (click)="toggleMode(); toggleMode()">
-        {{ 'auth.tryAgain' | resource }}
+        {{ 'auth_tryAgain' | resource }}
       </button>
     </div>
   </div>
 
   <!-- Login/Register Form View -->
   <div *ngIf="!showOnlyError" class="login-card">
-    <h1>{{ (isLoginMode ? 'auth.login' : 'auth.register') | resource }}</h1>
+    <h1>{{ (isLoginMode ? 'auth_login' : 'auth_register') | resource }}</h1>
 
     <form [formGroup]="currentForm" (ngSubmit)="onSubmit()" class="form">
       <!-- Error Message -->
@@ -22,71 +22,71 @@
 
       <!-- Username Field -->
       <div class="form-group">
-        <label for="username">{{ 'auth.username' | resource }}</label>
+        <label for="username">{{ 'auth_username' | resource }}</label>
         <input
           id="username"
           type="text"
           formControlName="username"
-          [placeholder]="'auth.usernamePlaceholder' | resource"
+          [placeholder]="'auth_usernamePlaceholder' | resource"
           class="form-input"
           [class.invalid]="username && username.invalid && username.touched"
         />
         <div *ngIf="username && username.invalid && username.touched" class="error-text">
-          <span *ngIf="username.errors?.['required']">{{ 'auth.usernameRequired' | resource }}</span>
-          <span *ngIf="username.errors?.['minlength']">{{ 'auth.usernameMinLength' | resource }}</span>
+          <span *ngIf="username.errors?.['required']">{{ 'auth_usernameRequired' | resource }}</span>
+          <span *ngIf="username.errors?.['minlength']">{{ 'auth_usernameMinLength' | resource }}</span>
         </div>
       </div>
 
       <!-- Password Field -->
       <div class="form-group">
-        <label for="password">{{ 'auth.password' | resource }}</label>
+        <label for="password">{{ 'auth_password' | resource }}</label>
         <input
           id="password"
           type="password"
           formControlName="password"
-          [placeholder]="'auth.passwordPlaceholder' | resource"
+          [placeholder]="'auth_passwordPlaceholder' | resource"
           class="form-input"
           [class.invalid]="password && password.invalid && password.touched"
         />
         <div *ngIf="password && password.invalid && password.touched" class="error-text">
-          <span *ngIf="password.errors?.['required']">{{ 'auth.passwordRequired' | resource }}</span>
-          <span *ngIf="password.errors?.['minlength']">{{ 'auth.passwordMinLength' | resource }}</span>
+          <span *ngIf="password.errors?.['required']">{{ 'auth_passwordRequired' | resource }}</span>
+          <span *ngIf="password.errors?.['minlength']">{{ 'auth_passwordMinLength' | resource }}</span>
         </div>
       </div>
 
       <!-- Email Field (Register Only) -->
       <div *ngIf="!isLoginMode" class="form-group">
-        <label for="email">{{ 'auth.email' | resource }}</label>
+        <label for="email">{{ 'auth_email' | resource }}</label>
         <input
           id="email"
           type="email"
           formControlName="email"
-          [placeholder]="'auth.emailPlaceholder' | resource"
+          [placeholder]="'auth_emailPlaceholder' | resource"
           class="form-input"
           [class.invalid]="registerForm.get('email') && registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
         />
         <div *ngIf="registerForm.get('email') && registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="error-text">
-          <span *ngIf="registerForm.get('email')?.errors?.['required']">{{ 'auth.emailRequired' | resource }}</span>
-          <span *ngIf="registerForm.get('email')?.errors?.['email']">{{ 'auth.emailInvalid' | resource }}</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['required']">{{ 'auth_emailRequired' | resource }}</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['email']">{{ 'auth_emailInvalid' | resource }}</span>
         </div>
       </div>
 
       <!-- Password Confirm Field (Register Only) -->
       <div *ngIf="!isLoginMode" class="form-group">
-        <label for="passwordConfirm">{{ 'auth.confirmPassword' | resource }}</label>
+        <label for="passwordConfirm">{{ 'auth_confirmPassword' | resource }}</label>
         <input
           id="passwordConfirm"
           type="password"
           formControlName="passwordConfirm"
-          [placeholder]="'auth.confirmPasswordPlaceholder' | resource"
+          [placeholder]="'auth_confirmPasswordPlaceholder' | resource"
           class="form-input"
           [class.invalid]="passwordConfirm && passwordConfirm.invalid && passwordConfirm.touched"
         />
         <div *ngIf="passwordConfirm && passwordConfirm.invalid && passwordConfirm.touched" class="error-text">
-          <span *ngIf="passwordConfirm.errors?.['required']">{{ 'auth.confirmPasswordRequired' | resource }}</span>
+          <span *ngIf="passwordConfirm.errors?.['required']">{{ 'auth_confirmPasswordRequired' | resource }}</span>
         </div>
         <div *ngIf="registerForm.errors?.['passwordMismatch'] && registerForm.touched" class="error-text">
-          {{ 'auth.passwordMismatch' | resource }}
+          {{ 'auth_passwordMismatch' | resource }}
         </div>
       </div>
 
@@ -96,20 +96,20 @@
         class="submit-btn"
         [disabled]="currentForm.invalid || isLoading"
       >
-        {{ (isLoading ? 'auth.processing' : (isLoginMode ? 'auth.login' : 'auth.register')) | resource }}
+        {{ (isLoading ? 'auth_processing' : (isLoginMode ? 'auth_login' : 'auth_register')) | resource }}
       </button>
     </form>
 
     <!-- Forgot Password Link (Login Mode Only) -->
     <div *ngIf="isLoginMode" class="forgot-password">
-      <a routerLink="/reset-password" class="forgot-password-link">{{ 'auth.forgotPassword' | resource }}</a>
+      <a routerLink="/reset-password" class="forgot-password-link">{{ 'auth_forgotPassword' | resource }}</a>
     </div>
 
     <!-- Toggle Mode Link -->
     <div class="toggle-mode">
-      <span>{{ (isLoginMode ? 'auth.noAccount' : 'auth.haveAccount') | resource }}</span>
+      <span>{{ (isLoginMode ? 'auth_noAccount' : 'auth_haveAccount') | resource }}</span>
       <button type="button" class="toggle-link" (click)="toggleMode()">
-        {{ (isLoginMode ? 'auth.register' : 'auth.login') | resource }}
+        {{ (isLoginMode ? 'auth_register' : 'auth_login') | resource }}
       </button>
     </div>
   </div>

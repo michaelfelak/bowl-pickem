@@ -1,43 +1,43 @@
 <div class="edit-entry-container">
   <!-- Header -->
   <div class="edit-header">
-    <button class="back-btn" (click)="goBack()" [title]="'myEntries.backToMyEntries' | resource">
-      ← {{ 'myEntries.backToMyEntries' | resource }}
+    <button class="back-btn" (click)="goBack()" [title]="'myEntries_backToMyEntries' | resource">
+      ← {{ 'myEntries_backToMyEntries' | resource }}
     </button>
-    <h1>{{ 'editEntry.title' | resource }}</h1>
+    <h1>{{ 'editEntry_title' | resource }}</h1>
   </div>
 
   <!-- Success Alert -->
   <div *ngIf="showSuccess" class="success-alert">
-    <strong>{{ 'common.success' | resource }}</strong> {{ successMsg }}
+    <strong>{{ 'common_success' | resource }}</strong> {{ successMsg }}
   </div>
 
   <!-- Entry Summary -->
   <div *ngIf="entry && !isLoading" class="entry-summary">
     <span class="summary-item"><strong>{{ entry.name || entry.entry_name }}</strong></span>
-    <span class="summary-item">{{ 'common.submitted' | resource }}: {{ formatDate(entry.timestamp || entry.created_date) }}</span>
+    <span class="summary-item">{{ 'common_submitted' | resource }}: {{ formatDate(entry.timestamp || entry.created_date) }}</span>
   </div>
 
   <!-- Game Count Header -->
   <div class="game-count-header" *ngIf="!isLoading && picks.length > 0">
     <div class="game-count-item">
-      <span class="game-count-label">{{ 'editEntry.gamesPicked' | resource }}</span>
+      <span class="game-count-label">{{ 'editEntry_gamesPicked' | resource }}</span>
       <span class="game-count-value">{{ gamesPicked }}/{{ totalGames }}</span>
     </div>
     <div class="game-count-item">
-      <span class="game-count-label">{{ 'editEntry.threePointGames' | resource }}</span>
+      <span class="game-count-label">{{ 'editEntry_threePointGames' | resource }}</span>
       <span class="game-count-value" [class.error]="threePointGames > maxThreePointGames">{{ threePointGames }}/{{ maxThreePointGames }}</span>
     </div>
     <div class="game-count-item">
-      <span class="game-count-label">{{ 'editEntry.fivePointGames' | resource }}</span>
+      <span class="game-count-label">{{ 'editEntry_fivePointGames' | resource }}</span>
       <span class="game-count-value" [class.error]="fivePointGames > maxFivePointGames">{{ fivePointGames }}/{{ maxFivePointGames }}</span>
     </div>
     <div class="game-count-item">
-      <span class="game-count-label">{{ 'editEntry.tenPointGames' | resource }}</span>
+      <span class="game-count-label">{{ 'editEntry_tenPointGames' | resource }}</span>
       <span class="game-count-value" [class.error]="tenPointGames > maxTenPointGames">{{ tenPointGames }}/{{ maxTenPointGames }}</span>
     </div>
     <div class="game-count-item">
-      <span class="game-count-label">{{ 'common.totalPoints' | resource }}</span>
+      <span class="game-count-label">{{ 'common_totalPoints' | resource }}</span>
       <span class="game-count-value" style="font-weight: bold;">{{ totalPossiblePoints }} / {{ calculateMaxPossiblePoints() }}</span>
     </div>
   </div>
@@ -56,9 +56,9 @@
         <thead>
           <tr>
             <th>#</th>
-            <th>{{ 'common.game' | resource }}</th>
-            <th colspan="2" class="team-header">{{ 'editEntry.teamSelection' | resource }}</th>
-            <th>{{ 'common.points' | resource }}</th>
+            <th>{{ 'common_game' | resource }}</th>
+            <th colspan="2" class="team-header">{{ 'editEntry_teamSelection' | resource }}</th>
+            <th>{{ 'common_points' | resource }}</th>
           </tr>
         </thead>
         <tbody>
@@ -71,14 +71,14 @@
                   *ngIf="isTenPointGame(pickControl.get('bowlName')?.value)"
                   class="ten-point-indicator"
                 >
-                  {{ 'common.tenPointLabel' | resource }}
+                  {{ 'common_tenPointLabel' | resource }}
                 </span>
               </div>
               <div class="game-teams">{{ pickControl.get('team_1_name')?.value }} vs {{ pickControl.get('team_2_name')?.value }}</div>
               <div class="game-time" *ngIf="pickControl.get('gameTime')?.value">
-                <div><strong>{{ 'editEntry.gameTime' | resource }}:</strong> {{ pickControl.get('gameTime')?.value }}</div>
+                <div><strong>{{ 'editEntry_gameTime' | resource }}:</strong> {{ pickControl.get('gameTime')?.value }}</div>
               </div>
-              <div *ngIf="!pickControl.get('isEditable')?.value" class="status-badge" [class.finished]="pickControl.get('isFinished')?.value">{{ (pickControl.get('isFinished')?.value ? 'editEntry.gameFinished' : 'editEntry.gameStarted') | resource }}</div>
+              <div *ngIf="!pickControl.get('isEditable')?.value" class="status-badge" [class.finished]="pickControl.get('isFinished')?.value">{{ (pickControl.get('isFinished')?.value ? 'editEntry_gameFinished' : 'editEntry_gameStarted') | resource }}</div>
             </td>
             
             <!-- Team 1 Selection -->
@@ -90,7 +90,7 @@
                   class="team-btn"
                   [class.selected]="isTeamSelected(i, 1)"
                   (click)="togglePick(i, 1)"
-                  [title]="('common.select' | resource) + ' ' + pickControl.get('team_1_name')?.value"
+                  [title]="('common_select' | resource) + ' ' + pickControl.get('team_1_name')?.value"
                 >
                   {{ pickControl.get('team_1_name')?.value }}
                 </button>
@@ -109,7 +109,7 @@
                   class="team-btn"
                   [class.selected]="isTeamSelected(i, 2)"
                   (click)="togglePick(i, 2)"
-                  [title]="('common.select' | resource) + ' ' + pickControl.get('team_2_name')?.value"
+                  [title]="('common_select' | resource) + ' ' + pickControl.get('team_2_name')?.value"
                 >
                   {{ pickControl.get('team_2_name')?.value }}
                 </button>
@@ -147,16 +147,16 @@
     class="playoff-summary"
   >
     <div class="playoff-summary-header">
-      <h2>{{ 'editEntry.championshipPicks' | resource }}</h2>
-      <span class="playoff-summary-points">{{ 'editEntry.championshipPoints' | resource }}</span>
+      <h2>{{ 'editEntry_championshipPicks' | resource }}</h2>
+      <span class="playoff-summary-points">{{ 'editEntry_championshipPoints' | resource }}</span>
     </div>
     <div class="playoff-summary-grid">
       <div class="playoff-summary-item">
         <label class="playoff-summary-label" for="edit-playoff-school-1">
-          {{ 'editEntry.championshipFirstTeam' | resource }}
+          {{ 'editEntry_championshipFirstTeam' | resource }}
         </label>
         <select id="edit-playoff-school-1" formControlName="school1">
-          <option [ngValue]="0" disabled>{{ 'editEntry.selectTeam' | resource }}</option>
+          <option [ngValue]="0" disabled>{{ 'editEntry_selectTeam' | resource }}</option>
           <option
             *ngFor="let school of playoffSchoolsA"
             [ngValue]="school.school_id"
@@ -167,10 +167,10 @@
       </div>
       <div class="playoff-summary-item">
         <label class="playoff-summary-label" for="edit-playoff-school-2">
-          {{ 'editEntry.championshipSecondTeam' | resource }}
+          {{ 'editEntry_championshipSecondTeam' | resource }}
         </label>
         <select id="edit-playoff-school-2" formControlName="school2">
-          <option [ngValue]="0" disabled>{{ 'editEntry.selectTeam' | resource }}</option>
+          <option [ngValue]="0" disabled>{{ 'editEntry_selectTeam' | resource }}</option>
           <option
             *ngFor="let school of playoffSchoolsB"
             [ngValue]="school.school_id"
@@ -181,10 +181,10 @@
       </div>
       <div class="playoff-summary-item">
         <label class="playoff-summary-label" for="edit-playoff-champion">
-          {{ 'editEntry.nationalChampion' | resource }}
+          {{ 'editEntry_nationalChampion' | resource }}
         </label>
         <select id="edit-playoff-champion" formControlName="champion">
-          <option [ngValue]="0" disabled>{{ 'editEntry.selectChampion' | resource }}</option>
+          <option [ngValue]="0" disabled>{{ 'editEntry_selectChampion' | resource }}</option>
           <option
             *ngFor="let school of playoffSchools"
             [ngValue]="school.school_id"
@@ -199,21 +199,21 @@
   <!-- Save Button -->
   <div *ngIf="!isLoading && picks.length > 0" class="button-group">
     <button class="save-btn" (click)="saveChanges()" [disabled]="isSaving || !validationResult?.isValid">
-      {{ (isSaving ? 'editEntry.saving' : 'editEntry.saveChanges') | resource }}
+      {{ (isSaving ? 'editEntry_saving' : 'editEntry_saveChanges') | resource }}
     </button>
     <button class="cancel-btn" (click)="goBack()" [disabled]="isSaving" type="button">
-      {{ 'common.cancel' | resource }}
+      {{ 'common_cancel' | resource }}
     </button>
   </div>
 
   <!-- Error Alert -->
   <div *ngIf="showError" class="error-alert">
-    <strong>{{ 'common.error' | resource }}:</strong> {{ errorMsg }}
+    <strong>{{ 'common_error' | resource }}:</strong> {{ errorMsg }}
   </div>
 
   <!-- Empty State -->
   <div *ngIf="!isLoading && picks.length === 0" class="empty-state">
-    <p>{{ 'common.noPicksFoundForEntry' | resource }}</p>
+    <p>{{ 'common_noPicksFoundForEntry' | resource }}</p>
   </div>
 
   <!-- Confirmation Modal -->

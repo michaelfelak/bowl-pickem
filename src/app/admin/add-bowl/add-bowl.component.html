@@ -1,58 +1,58 @@
 <div class="add-bowl-container">
   <!-- Error Alert -->
   <sky-alert *ngIf="hasError" alertType="danger" class="alert">
-    <strong>{{ 'admin.error' | resource }}</strong> {{ errorMsg }}
+    <strong>{{ 'admin_error' | resource }}</strong> {{ errorMsg }}
   </sky-alert>
 
   <!-- Success Alert -->
   <sky-alert *ngIf="added" alertType="success" class="alert">
-    <strong>{{ 'admin.success' | resource }}</strong> {{ addedMsg }}
+    <strong>{{ 'admin_success' | resource }}</strong> {{ addedMsg }}
   </sky-alert>
 
   <!-- Form Section -->
   <form [formGroup]="addBowlForm" class="form-section">
     <div class="form-group">
-      <label class="form-label">{{ 'admin.addBowl.name' | resource }}</label>
+      <label class="form-label">{{ 'admin_addBowl_name' | resource }}</label>
       <input 
         type="text" 
         formControlName="bowlName" 
         class="form-input"
-        [placeholder]="'admin.addBowl.namePlaceholder' | resource"
+        [placeholder]="'admin_addBowl_namePlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">{{ 'admin.addBowl.city' | resource }}</label>
+      <label class="form-label">{{ 'admin_addBowl_city' | resource }}</label>
       <input 
         type="text" 
         formControlName="city" 
         class="form-input"
-        [placeholder]="'admin.addBowl.cityPlaceholder' | resource"
+        [placeholder]="'admin_addBowl_cityPlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">{{ 'admin.addBowl.state' | resource }}</label>
+      <label class="form-label">{{ 'admin_addBowl_state' | resource }}</label>
       <input 
         type="text" 
         formControlName="state" 
         class="form-input"
-        [placeholder]="'admin.addBowl.statePlaceholder' | resource"
+        [placeholder]="'admin_addBowl_statePlaceholder' | resource"
       />
     </div>
 
     <div class="form-group">
-      <label class="form-label">{{ 'admin.addBowl.stadium' | resource }}</label>
+      <label class="form-label">{{ 'admin_addBowl_stadium' | resource }}</label>
       <input 
         type="text" 
         formControlName="stadium" 
         class="form-input"
-        [placeholder]="'admin.addBowl.stadiumPlaceholder' | resource"
+        [placeholder]="'admin_addBowl_stadiumPlaceholder' | resource"
       />
     </div>
 
     <button (click)="addBowl()" type="button" class="submit-button">
-      {{ 'admin.addBowl.submit' | resource }}
+      {{ 'admin_addBowl_submit' | resource }}
     </button>
   </form>
 </div>

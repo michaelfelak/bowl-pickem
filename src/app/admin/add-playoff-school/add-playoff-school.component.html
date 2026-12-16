@@ -1,20 +1,20 @@
 <div class="playoff-school-container">
   <!-- Success Alert -->
   <sky-alert *ngIf="showSuccess" alertType="success" class="alert">
-    <strong>{{ 'admin.success' | resource }}</strong> {{ successMsg }}
+    <strong>{{ 'admin_success' | resource }}</strong> {{ successMsg }}
   </sky-alert>
 
   <!-- Error Alert -->
   <sky-alert *ngIf="showError" alertType="danger" class="alert">
-    <strong>{{ 'admin.error' | resource }}</strong> {{ errorMsg }}
+    <strong>{{ 'admin_error' | resource }}</strong> {{ errorMsg }}
   </sky-alert>
 
   <!-- Form Section -->
   <form [formGroup]="schoolForm" class="form-section">
     <div class="form-group">
-      <label class="form-label">{{ 'admin.playoffSchool.school' | resource }}</label>
+      <label class="form-label">{{ 'admin_playoffSchool_school' | resource }}</label>
       <select formControlName="school" class="form-select">
-        <option [ngValue]="null" disabled selected>{{ 'admin.selectSchool' | resource }}</option>
+        <option [ngValue]="null" disabled selected>{{ 'admin_selectSchool' | resource }}</option>
         <option [ngValue]="school" *ngFor="let school of schools">
           {{ school.name }}
         </option>
@@ -22,7 +22,7 @@
     </div>
 
     <div class="form-group">
-      <label class="form-label">{{ 'admin.playoffSchool.seedNumber' | resource }}</label>
+      <label class="form-label">{{ 'admin_playoffSchool_seedNumber' | resource }}</label>
       <input 
         formControlName="seed" 
         type="number" 
@@ -33,13 +33,13 @@
     </div>
 
     <button (click)="submit()" type="button" class="submit-button">
-      {{ 'admin.playoffSchool.add' | resource }}
+      {{ 'admin_playoffSchool_add' | resource }}
     </button>
   </form>
 
   <!-- Current Schools List -->
   <div class="schools-list-section" *ngIf="playoffSchools.length > 0">
-    <h3 class="list-header">{{ 'admin.playoffSchool.currentSchools' | resource }}</h3>
+    <h3 class="list-header">{{ 'admin_playoffSchool_currentSchools' | resource }}</h3>
     <div class="schools-list">
       <div class="school-item" *ngFor="let school of playoffSchools">
         <span class="seed">#{{ school.seed_number }}</span>
@@ -50,6 +50,6 @@
 
   <!-- Empty State -->
   <div class="empty-state" *ngIf="playoffSchools.length === 0">
-    <p>{{ 'admin.playoffSchool.empty' | resource }}</p>
+    <p>{{ 'admin_playoffSchool_empty' | resource }}</p>
   </div>
 </div>
