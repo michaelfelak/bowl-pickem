@@ -511,16 +511,13 @@ export class EditEntryComponent implements OnInit {
     }
 
     // Get all picks from form
-    const picksFromForm = this.pickFormArray.value as PickModel[];
+    const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
 
     // Check if any games being edited have now started
-    const now = dayjs().add(1, 'hours');
+    const now = dayjs();
     const gamesWithChanges = picksFromForm.map((pick, index) => {
       const original = this.picks[index];
-      const hasChanged =
-        original.team_1_picked !== pick.team_1_picked ||
-        original.team_2_picked !== pick.team_2_picked ||
-        (original.points || 1) !== (pick.points || 1);
+      const hasChanged = this.hasPickChanged(original, pick);
       return { pick, original, hasChanged, index };
     });
 
@@ -615,37 +612,44 @@ export class EditEntryComponent implements OnInit {
    * Perform the actual save operation
    */
   private performSave(): void {
-    const picksFromForm = this.pickFormArray.value as PickModel[];
+    const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
 
     this.isSaving = true;
     this.showError = false;
     this.showSuccess = false;
 
     // Check current time against game times one more time before saving
-    const now = dayjs().add(1, 'hours');
-    const startedGames = this.picks.filter((pick) => {
-      const gameTime = pick.gameTime ? dayjs(pick.gameTime) : null;
+    const now = dayjs();
+    const startedGamesBeingSaved = picksFromForm.filter((pick, index) => {
+      if (!this.hasPickChanged(this.picks[index], pick)) {
+        return false;
+      }
+
+      const gameTime = this.picks[index].gameTime
+        ? dayjs(this.picks[index].gameTime)
+        : null;
       return gameTime ? now.isAfter(gameTime) : false;
     });
 
-    // If any games have started, show error and prevent save
-    if (startedGames.length > 0) {
+    // If a changed game has started since confirmation, prevent save
+    if (startedGamesBeingSaved.length > 0) {
       this.isSaving = false;
       this.handleError(
-        'One or more games have started. Please refresh the page before submitting again.'
+        'One or more games you are editing have already started. Please refresh the page and try again.'
       );
       return;
     }
 
-    // Filter to only editable picks for the payload
-    const editablePicks = picksFromForm.filter(
-      (pick, index) => this.picks[index].isEditable
+    // Send only changed picks; unchanged started games must remain untouched.
+    const changedPicks = picksFromForm.filter(
+      (pick, index) =>
+        this.picks[index].isEditable && this.hasPickChanged(this.picks[index], pick)
     );
 
     // Prepare entry data with only editable picks
     const entryData = {
       entry_id: Number(this.entryId),
-      picks: editablePicks,
+      picks: changedPicks,
     };
 
     this.bowlService.saveEntry(entryData).subscribe({
@@ -675,6 +679,14 @@ export class EditEntryComponent implements OnInit {
         this.handleError('Failed to save your picks. Please try again.');
       },
     });
+  }
+
+  private hasPickChanged(original: PickModel, current: PickModel): boolean {
+    return (
+      Boolean(original.team_1_picked) !== Boolean(current.team_1_picked) ||
+      Boolean(original.team_2_picked) !== Boolean(current.team_2_picked) ||
+      Number(original.points ?? 1) !== Number(current.points ?? 1)
+    );
   }
 
   private savePlayoffPicksIfChanged(): Observable<unknown> {
