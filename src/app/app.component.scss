@@ -61,6 +61,7 @@ p {
     text-decoration: none;
     padding: 10px 16px;
     display: block;
+    white-space: nowrap;
     transition: background-color 0.3s;
 
     &:hover {
