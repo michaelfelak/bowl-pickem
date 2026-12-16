@@ -15,6 +15,9 @@
             <div class="change-teams">{{ change.team1Name }} vs {{ change.team2Name }}</div>
             <div class="change-time" *ngIf="change.gameTime">{{ change.gameTime }}</div>
             <div class="change-details">
+              <div class="detail" *ngIf="change.details">
+                {{ change.details }}
+              </div>
               <div class="detail" *ngIf="change.teamChange">
                 {{ 'editConfirmation_winnerChangedTo' | resource }} <strong>{{ change.teamChange }}</strong>
               </div>

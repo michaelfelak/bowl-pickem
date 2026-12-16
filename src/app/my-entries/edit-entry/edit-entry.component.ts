@@ -588,6 +588,8 @@ export class EditEntryComponent implements OnInit {
       }
     });
 
+    this.addPlayoffChanges(changes);
+
     // Store changes and show confirmation modal
     this.confirmationChanges = changes;
     this.showConfirmationModal = true;
@@ -652,7 +654,12 @@ export class EditEntryComponent implements OnInit {
       picks: changedPicks,
     };
 
-    this.bowlService.saveEntry(entryData).subscribe({
+    const savePicks$ =
+      changedPicks.length > 0
+        ? this.bowlService.saveEntry(entryData)
+        : of(null);
+
+    savePicks$.subscribe({
       next: (response) => {
         this.savePlayoffPicksIfChanged().subscribe({
           next: () => {
@@ -687,6 +694,63 @@ export class EditEntryComponent implements OnInit {
       Boolean(original.team_2_picked) !== Boolean(current.team_2_picked) ||
       Number(original.points ?? 1) !== Number(current.points ?? 1)
     );
+  }
+
+  private addPlayoffChanges(changes: EditChange[]): void {
+    if (!this.hasPlayoffPicksChanged()) {
+      return;
+    }
+
+    const originalSchool1 = this.getPlayoffSchoolName(
+      this.playoffPick?.school1_id
+    );
+    const originalSchool2 = this.getPlayoffSchoolName(
+      this.playoffPick?.school2_id
+    );
+    const currentSchool1 = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.school1)
+    );
+    const currentSchool2 = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.school2)
+    );
+    const originalChampion = this.getPlayoffSchoolName(
+      this.playoffPick?.champion_school_id
+    );
+    const currentChampion = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.champion)
+    );
+
+    if (
+      Number(this.playoffForm.value.school1) !==
+        (this.playoffPick?.school1_id || 0) ||
+      Number(this.playoffForm.value.school2) !==
+        (this.playoffPick?.school2_id || 0)
+    ) {
+      changes.push({
+        game: 'Championship Game',
+        team1Name: originalSchool1 || 'Not selected',
+        team2Name: originalSchool2 || 'Not selected',
+        details: `Changed to: ${currentSchool1 || 'Not selected'} vs ${
+          currentSchool2 || 'Not selected'
+        }`,
+      });
+    }
+
+    if (
+      Number(this.playoffForm.value.champion) !==
+      (this.playoffPick?.champion_school_id || 0)
+    ) {
+      changes.push({
+        game: 'National Champion',
+        team1Name: originalChampion || 'Not selected',
+        details: `Changed to: ${currentChampion || 'Not selected'}`,
+      });
+    }
+  }
+
+  private getPlayoffSchoolName(schoolId: number | undefined): string | undefined {
+    return this.playoffSchools.find((school) => school.school_id === schoolId)
+      ?.school_name;
   }
 
   private savePlayoffPicksIfChanged(): Observable<unknown> {
