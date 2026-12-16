@@ -128,6 +128,7 @@ export interface Entry {
   name?: string;
   entry_name?: string;
   email?: string;
+  user_id?: string | number;
   paid?: boolean;
   created_date?: string;
   timestamp?: string;

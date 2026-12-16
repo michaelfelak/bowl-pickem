@@ -71,6 +71,7 @@ export class EditEntryComponent implements OnInit {
   public playoffSchoolsB: PlayoffSchool[] = [];
   public isLoading = true;
   public isSaving = false;
+  private entryOwnershipVerified = false;
   public showError = false;
   public showSuccess = false;
   public errorMsg: string = '';
@@ -193,12 +194,24 @@ export class EditEntryComponent implements OnInit {
     this.waitService.beginNonBlockingPageWait();
 
     // Load games and entry data in parallel
+    const currentUserId = this.authService.getCurrentUserId();
     Promise.all([
       this.bowlService.getGames(this.currentYear).toPromise(),
       this.bowlService.getEntryWithPicks(this.entryId).toPromise(),
       this.bowlService.getPlayoffSchools(this.currentYear).toPromise(),
+      currentUserId
+        ? this.bowlService.getUserEntries(currentUserId).toPromise()
+        : Promise.resolve([]),
     ])
-      .then(([games, entryData, playoffSchools]) => {
+      .then(([games, entryData, playoffSchools, userEntries]) => {
+        if (!this.isEntryOwner(entryData, userEntries || [])) {
+          this.handleError('You are not authorized to edit this entry.');
+          this.waitService.endNonBlockingPageWait();
+          this.isLoading = false;
+          return;
+        }
+
+        this.entryOwnershipVerified = true;
         this.games = games || [];
         this.entry = entryData;
         this.playoffPick = entryData?.playoff_pick || null;
@@ -614,6 +627,11 @@ export class EditEntryComponent implements OnInit {
    * Perform the actual save operation
    */
   private performSave(): void {
+    if (!this.entryOwnershipVerified || !this.isEntryOwner(this.entry)) {
+      this.handleError('You are not authorized to edit this entry.');
+      return;
+    }
+
     const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
 
     this.isSaving = true;
@@ -693,6 +711,21 @@ export class EditEntryComponent implements OnInit {
       Boolean(original.team_1_picked) !== Boolean(current.team_1_picked) ||
       Boolean(original.team_2_picked) !== Boolean(current.team_2_picked) ||
       Number(original.points ?? 1) !== Number(current.points ?? 1)
+    );
+  }
+
+  private isEntryOwner(entry: Entry | null, userEntries: Entry[] = []): boolean {
+    const currentUserId = this.authService.getCurrentUserId();
+    const entryId = entry?.id || this.entryId;
+    const isListedForUser = userEntries.some(
+      (userEntry) => String(userEntry.id) === String(entryId)
+    );
+
+    return (
+      currentUserId !== null &&
+      ((entry?.user_id !== undefined &&
+        String(entry.user_id) === String(currentUserId)) ||
+        (entry?.user_id === undefined && isListedForUser))
     );
   }
 
