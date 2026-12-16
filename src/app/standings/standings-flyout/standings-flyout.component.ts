@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { catchError, mergeMap, of } from 'rxjs';
 import { StatusIndicatorComponent } from '../../shared/status-indicator/status-indicator.component';
 import { SchoolLogoComponent } from '../../shared/school-logo/school-logo.component';
-import * as dayjs from 'dayjs';
+import { parseEasternTimestamp } from '../../shared/utils/date.utils';
 
 
 @Component({
@@ -51,10 +51,8 @@ export class StandingsFlyoutComponent implements OnInit {
     if (!gameTime) {
       return false; // Show picks without game_time
     }
-    // Add 4 hours to current time to account for timezone offset
-    const now = dayjs().add(1, 'hours');
-    const gameDate = dayjs(gameTime);
-    return gameDate.isAfter(now);
+    const gameDate = parseEasternTimestamp(gameTime);
+    return gameDate ? gameDate.getTime() > Date.now() : false;
   }
 
   public get hasPlayoffPicks(): boolean {
@@ -71,10 +69,9 @@ export class StandingsFlyoutComponent implements OnInit {
     }
     
     // Check if all picks have been played (no future games)
-    const now = dayjs().add(1, 'hours');
     const allPlayed = this.entry.picks.every((pick: CompletedPick) => {
-      const gameTime = pick.game_time ? dayjs(pick.game_time) : null;
-      return gameTime ? gameTime.isBefore(now) || gameTime.isSame(now, 'minute') : true;
+      const gameTime = parseEasternTimestamp(pick.game_time);
+      return gameTime ? gameTime.getTime() <= Date.now() : true;
     });
     
     return allPlayed;
@@ -108,10 +105,9 @@ export class StandingsFlyoutComponent implements OnInit {
           this.picks = this.entry.picks || [];
         } else {
           // Filter picks to only show those that have already happened
-          const now = dayjs().add(1, 'hours');
           this.picks = this.entry.picks!.filter((pick: CompletedPick) => {
-            const gameTime = pick.game_time ? dayjs(pick.game_time) : null;
-            return gameTime ? gameTime.isBefore(now) || gameTime.isSame(now, 'minute') : true; // Show picks with no game_time as fallback
+            const gameTime = parseEasternTimestamp(pick.game_time);
+            return gameTime ? gameTime.getTime() <= Date.now() : true; // Show picks with no game_time as fallback
           });
         }
         

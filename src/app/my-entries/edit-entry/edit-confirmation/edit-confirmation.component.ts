@@ -8,6 +8,7 @@ export interface EditChange {
   team2Name?: string;
   gameTime?: string;
   teamChange?: string;
+  details?: string;
   pointChange?: {
     from: number;
     to: number;

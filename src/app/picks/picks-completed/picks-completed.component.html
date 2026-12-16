@@ -1,42 +1,42 @@
 <main>
   <div class="completion-container">
-    <h1 class="header">{{ 'picksCompleted.title' | resource }}</h1>
+    <h1 class="header">{{ 'picksCompleted_title' | resource }}</h1>
     
     <div class="entry-info">
       <div class="info-item">
-        <div class="info-label">{{ 'picksCompleted.entry' | resource }}</div>
+        <div class="info-label">{{ 'picksCompleted_entry' | resource }}</div>
         <div class="info-value">{{ name }}</div>
       </div>
       <div class="info-item">
-        <div class="info-label">{{ 'picksCompleted.email' | resource }}</div>
+        <div class="info-label">{{ 'picksCompleted_email' | resource }}</div>
         <div class="info-value">{{ email }}</div>
       </div>
       <div class="info-item">
-        <div class="info-label">{{ 'picksCompleted.championship' | resource }}</div>
+        <div class="info-label">{{ 'picksCompleted_championship' | resource }}</div>
         <div class="info-value">{{ championshipParticipant1 || '—' }} vs {{ championshipParticipant2 || '—' }}</div>
       </div>
       <div class="info-item">
-        <div class="info-label">{{ 'picksCompleted.champion' | resource }}</div>
+        <div class="info-label">{{ 'picksCompleted_champion' | resource }}</div>
         <div class="info-value">{{ champion || '—' }}</div>
       </div>
     </div>
 
-    <h2 class="section-header">{{ 'picksCompleted.picks' | resource }}</h2>
+    <h2 class="section-header">{{ 'picksCompleted_picks' | resource }}</h2>
     <table class="center picks-table">
       <thead>
         <tr>
-          <th>{{ 'common.date' | resource }}</th>
-          <th>{{ 'common.bowl' | resource }}</th>
+          <th>{{ 'common_date' | resource }}</th>
+          <th>{{ 'common_bowl' | resource }}</th>
           <th></th>
-          <th>{{ 'common.team1' | resource }}</th>
+          <th>{{ 'common_team1' | resource }}</th>
           <th></th>
-          <th>{{ 'common.team2' | resource }}</th>
-          <th>{{ 'common.pointsAbbrev' | resource }}</th>
+          <th>{{ 'common_team2' | resource }}</th>
+          <th>{{ 'common_pointsAbbrev' | resource }}</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let pick of picks; let i = index" [class.alt-row]="i % 2 === 1">
-          <td class="team-date">{{ pick.game_time | date : "MMM dd" }}</td>
+          <td class="team-date">{{ pick.game_time | date : "MMM dd" : "America/New_York" }}</td>
           <td class="team-name-short">{{ pick.bowl_name }}</td>
           <td class="team-check"><sky-icon icon="check-circle" *ngIf="pick.team_1_picked"></sky-icon></td>
           <td class="team-name-short"><app-school-logo [schoolName]="pick.team_1_name!" [logoId]="pick.team_1_logo_id"></app-school-logo></td>

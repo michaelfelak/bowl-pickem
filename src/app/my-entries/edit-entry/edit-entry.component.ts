@@ -6,6 +6,7 @@ import {
   FormBuilder,
   FormArray,
   FormControl,
+  Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -26,6 +27,7 @@ import {
 import { SkyWaitService, SkyAlertModule } from '@skyux/indicators';
 import * as dayjs from 'dayjs';
 import { SettingsService } from '../../shared/services/settings.service';
+import { parseEasternTimestamp } from '../../shared/utils/date.utils';
 import { BONUS_GAMES } from '../../shared/constants/bowl.constants';
 import {
   EditConfirmationComponent,
@@ -38,6 +40,7 @@ import { ResourcePipe } from '../../shared/pipes/resource.pipe';
 interface EditablePick extends PickModel {
   gameLabel?: string;
   gameTime?: string;
+  gameTimeDate?: Date;
   isPicked?: boolean;
   isEditable?: boolean;
   hasStarted?: boolean;
@@ -71,6 +74,7 @@ export class EditEntryComponent implements OnInit {
   public playoffSchoolsB: PlayoffSchool[] = [];
   public isLoading = true;
   public isSaving = false;
+  private entryOwnershipVerified = false;
   public showError = false;
   public showSuccess = false;
   public errorMsg: string = '';
@@ -106,6 +110,10 @@ export class EditEntryComponent implements OnInit {
     school1: new FormControl(0),
     school2: new FormControl(0),
     champion: new FormControl(0),
+  });
+  entryNameControl = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(100)],
   });
 
   get pickFormArray(): FormArray {
@@ -193,14 +201,30 @@ export class EditEntryComponent implements OnInit {
     this.waitService.beginNonBlockingPageWait();
 
     // Load games and entry data in parallel
+    const currentUserId = this.authService.getCurrentUserId();
     Promise.all([
       this.bowlService.getGames(this.currentYear).toPromise(),
       this.bowlService.getEntryWithPicks(this.entryId).toPromise(),
       this.bowlService.getPlayoffSchools(this.currentYear).toPromise(),
+      currentUserId
+        ? this.bowlService.getUserEntries(currentUserId).toPromise()
+        : Promise.resolve([]),
     ])
-      .then(([games, entryData, playoffSchools]) => {
+      .then(([games, entryData, playoffSchools, userEntries]) => {
+        if (!this.isEntryOwner(entryData, userEntries || [])) {
+          this.handleError('You are not authorized to edit this entry.');
+          this.waitService.endNonBlockingPageWait();
+          this.isLoading = false;
+          return;
+        }
+
+        this.entryOwnershipVerified = true;
         this.games = games || [];
         this.entry = entryData;
+        this.entryNameControl.setValue(
+          entryData?.name || entryData?.entry_name || '',
+          { emitEvent: false }
+        );
         this.playoffPick = entryData?.playoff_pick || null;
         this.setPlayoffSchools(playoffSchools || []);
         this.setPlayoffFormValues();
@@ -233,13 +257,15 @@ export class EditEntryComponent implements OnInit {
    */
   private processPicks(picks: PickModel[]): void {
     this.picks = picks.map((pick) => {
-      const game = this.games.find((g) => g.ID === pick.game_id);
+      const game = this.games.find(
+        (g) => String(g.ID) === String(pick.game_id)
+      );
       // Try to get game time from games array first, then fall back to pick's game_time
       const gameTimeStr = game?.GameTime || pick.game_time;
-      const gameTime = gameTimeStr ? dayjs(gameTimeStr) : null;
-      // Add 4 hours to current time to account for timezone offset
-      const now = dayjs().add(1, 'hours');
-      const hasStarted = gameTime ? now.isAfter(gameTime) : false;
+      const gameTimeDate = parseEasternTimestamp(gameTimeStr);
+      const hasStarted = gameTimeDate
+        ? Date.now() >= gameTimeDate.getTime()
+        : false;
 
       // Allow editing only if game time is in the future
       const isEditable = !hasStarted;
@@ -250,13 +276,26 @@ export class EditEntryComponent implements OnInit {
       return {
         ...pick,
         gameLabel: this.getGameLabel(pick),
-        gameTime: gameTime?.format('MMM DD, YYYY h:mm A') || 'TBD',
+        gameTime: gameTimeDate ? this.formatGameTime(gameTimeDate) : 'TBD',
+        gameTimeDate: gameTimeDate,
         isPicked: !!(pick.team_1_picked || pick.team_2_picked),
         isEditable: isEditable,
         hasStarted: hasStarted,
         isFinished: isFinished,
       };
     });
+  }
+
+  private formatGameTime(gameTime: Date): string {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(gameTime);
   }
 
   private setPlayoffSchools(schools: PlayoffSchool[]): void {
@@ -458,18 +497,26 @@ export class EditEntryComponent implements OnInit {
   }
 
   /**
-   * Calculate the maximum possible points for all games
+   * Calculate the fixed maximum point total for this entry.
+   * The 11 bonus slots are replaced by their bonus values, and the
+   * championship picks contribute 9 points.
    */
   public calculateMaxPossiblePoints(): number {
-    if (!this.pickFormArray) return 0;
+    const bonusGameCount =
+      this.maxThreePointGames +
+      this.maxFivePointGames +
+      this.maxTenPointGames;
+    const bonusPoints =
+      this.maxThreePointGames * 3 +
+      this.maxFivePointGames * 5 +
+      this.maxTenPointGames * 10;
+    const championshipPoints = 9;
 
-    let total = 0;
-    this.pickFormArray.controls.forEach((control) => {
-      const points = control.get('points')?.value || 1;
-      total += points;
-    });
-
-    return total + (this.playoffSchools.length > 0 ? 9 : 0);
+    return (
+      Math.max(0, this.totalGames - bonusGameCount) +
+      bonusPoints +
+      championshipPoints
+    );
   }
 
   /**
@@ -498,26 +545,29 @@ export class EditEntryComponent implements OnInit {
       this.handleError('Please fix validation errors before saving.');
       return;
     }
+    if (this.entryNameControl.invalid || !this.entryNameControl.value.trim()) {
+      this.entryNameControl.markAsTouched();
+      this.handleError('Please enter an entry name before saving.');
+      return;
+    }
 
     // Get all picks from form
-    const picksFromForm = this.pickFormArray.value as PickModel[];
+    const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
 
     // Check if any games being edited have now started
-    const now = dayjs().add(1, 'hours');
+    const now = dayjs();
     const gamesWithChanges = picksFromForm.map((pick, index) => {
       const original = this.picks[index];
-      const hasChanged =
-        original.team_1_picked !== pick.team_1_picked ||
-        original.team_2_picked !== pick.team_2_picked ||
-        (original.points || 1) !== (pick.points || 1);
+      const hasChanged = this.hasPickChanged(original, pick);
       return { pick, original, hasChanged, index };
     });
 
     // Check if any games with changes have started
     const startedGamesBeingEdited = gamesWithChanges.filter(({ original, hasChanged }) => {
       if (!hasChanged) return false;
-      const gameTime = original.gameTime ? dayjs(original.gameTime) : null;
-      return gameTime ? now.isAfter(gameTime) : false;
+      return original.gameTimeDate
+        ? now.isAfter(dayjs(original.gameTimeDate))
+        : false;
     });
 
     if (startedGamesBeingEdited.length > 0) {
@@ -580,6 +630,17 @@ export class EditEntryComponent implements OnInit {
       }
     });
 
+    const originalEntryName = this.entry?.name || this.entry?.entry_name || '';
+    const newEntryName = this.entryNameControl.value.trim();
+    if (originalEntryName !== newEntryName) {
+      changes.unshift({
+        game: 'Entry Name',
+        details: `Changed from "${originalEntryName}" to "${newEntryName}"`,
+      });
+    }
+
+    this.addPlayoffChanges(changes);
+
     // Store changes and show confirmation modal
     this.confirmationChanges = changes;
     this.showConfirmationModal = true;
@@ -604,40 +665,60 @@ export class EditEntryComponent implements OnInit {
    * Perform the actual save operation
    */
   private performSave(): void {
-    const picksFromForm = this.pickFormArray.value as PickModel[];
+    if (!this.entryOwnershipVerified || !this.isEntryOwner(this.entry)) {
+      this.handleError('You are not authorized to edit this entry.');
+      return;
+    }
+
+    const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
 
     this.isSaving = true;
     this.showError = false;
     this.showSuccess = false;
 
     // Check current time against game times one more time before saving
-    const now = dayjs().add(1, 'hours');
-    const startedGames = this.picks.filter((pick) => {
-      const gameTime = pick.gameTime ? dayjs(pick.gameTime) : null;
-      return gameTime ? now.isAfter(gameTime) : false;
+    const now = dayjs();
+    const startedGamesBeingSaved = picksFromForm.filter((pick, index) => {
+      if (!this.hasPickChanged(this.picks[index], pick)) {
+        return false;
+      }
+
+      return this.picks[index].gameTimeDate
+        ? now.isAfter(dayjs(this.picks[index].gameTimeDate))
+        : false;
     });
 
-    // If any games have started, show error and prevent save
-    if (startedGames.length > 0) {
+    // If a changed game has started since confirmation, prevent save
+    if (startedGamesBeingSaved.length > 0) {
       this.isSaving = false;
       this.handleError(
-        'One or more games have started. Please refresh the page before submitting again.'
+        'One or more games you are editing have already started. Please refresh the page and try again.'
       );
       return;
     }
 
-    // Filter to only editable picks for the payload
-    const editablePicks = picksFromForm.filter(
-      (pick, index) => this.picks[index].isEditable
+    // Send only changed picks; unchanged started games must remain untouched.
+    const changedPicks = picksFromForm.filter(
+      (pick, index) =>
+        this.picks[index].isEditable && this.hasPickChanged(this.picks[index], pick)
     );
+    const originalEntryName = this.entry?.name || this.entry?.entry_name || '';
+    const newEntryName = this.entryNameControl.value.trim();
+    const entryNameChanged = originalEntryName !== newEntryName;
 
     // Prepare entry data with only editable picks
     const entryData = {
       entry_id: Number(this.entryId),
-      picks: editablePicks,
+      picks: changedPicks,
+      name: newEntryName,
     };
 
-    this.bowlService.saveEntry(entryData).subscribe({
+    const savePicks$ =
+      changedPicks.length > 0 || entryNameChanged
+        ? this.bowlService.saveEntry(entryData)
+        : of(null);
+
+    savePicks$.subscribe({
       next: (response) => {
         this.savePlayoffPicksIfChanged().subscribe({
           next: () => {
@@ -664,6 +745,86 @@ export class EditEntryComponent implements OnInit {
         this.handleError('Failed to save your picks. Please try again.');
       },
     });
+  }
+
+  private hasPickChanged(original: PickModel, current: PickModel): boolean {
+    return (
+      Boolean(original.team_1_picked) !== Boolean(current.team_1_picked) ||
+      Boolean(original.team_2_picked) !== Boolean(current.team_2_picked) ||
+      Number(original.points ?? 1) !== Number(current.points ?? 1)
+    );
+  }
+
+  private isEntryOwner(entry: Entry | null, userEntries: Entry[] = []): boolean {
+    const currentUserId = this.authService.getCurrentUserId();
+    const entryId = entry?.id || this.entryId;
+    const isListedForUser = userEntries.some(
+      (userEntry) => String(userEntry.id) === String(entryId)
+    );
+
+    return (
+      currentUserId !== null &&
+      ((entry?.user_id !== undefined &&
+        String(entry.user_id) === String(currentUserId)) ||
+        (entry?.user_id === undefined && isListedForUser))
+    );
+  }
+
+  private addPlayoffChanges(changes: EditChange[]): void {
+    if (!this.hasPlayoffPicksChanged()) {
+      return;
+    }
+
+    const originalSchool1 = this.getPlayoffSchoolName(
+      this.playoffPick?.school1_id
+    );
+    const originalSchool2 = this.getPlayoffSchoolName(
+      this.playoffPick?.school2_id
+    );
+    const currentSchool1 = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.school1)
+    );
+    const currentSchool2 = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.school2)
+    );
+    const originalChampion = this.getPlayoffSchoolName(
+      this.playoffPick?.champion_school_id
+    );
+    const currentChampion = this.getPlayoffSchoolName(
+      Number(this.playoffForm.value.champion)
+    );
+
+    if (
+      Number(this.playoffForm.value.school1) !==
+        (this.playoffPick?.school1_id || 0) ||
+      Number(this.playoffForm.value.school2) !==
+        (this.playoffPick?.school2_id || 0)
+    ) {
+      changes.push({
+        game: 'Championship Game',
+        team1Name: originalSchool1 || 'Not selected',
+        team2Name: originalSchool2 || 'Not selected',
+        details: `Changed to: ${currentSchool1 || 'Not selected'} vs ${
+          currentSchool2 || 'Not selected'
+        }`,
+      });
+    }
+
+    if (
+      Number(this.playoffForm.value.champion) !==
+      (this.playoffPick?.champion_school_id || 0)
+    ) {
+      changes.push({
+        game: 'National Champion',
+        team1Name: originalChampion || 'Not selected',
+        details: `Changed to: ${currentChampion || 'Not selected'}`,
+      });
+    }
+  }
+
+  private getPlayoffSchoolName(schoolId: number | undefined): string | undefined {
+    return this.playoffSchools.find((school) => school.school_id === schoolId)
+      ?.school_name;
   }
 
   private savePlayoffPicksIfChanged(): Observable<unknown> {

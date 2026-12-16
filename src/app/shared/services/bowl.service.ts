@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { API_CONSTANTS } from '../constants/api.constants';
 import {
@@ -27,6 +27,10 @@ import {
   PlayoffPickFlyout,
   Settings,
 } from './bowl.model';
+import {
+  hasUnfilledBonusPointGames,
+  parseEasternTimestamp,
+} from '../utils/date.utils';
 
 @Injectable()
 export class BowlService {
@@ -80,7 +84,16 @@ export class BowlService {
    * @param year The year to retrieve games for
    */
   public getGames(year: number): Observable<Game[]> {
-    return this.http.get<Game[]>(`${this.baseUrl}game/list/${year}`);
+    return this.http
+      .get<Game[]>(`${this.baseUrl}game/list/${year}`)
+      .pipe(
+        map((games) =>
+          games.map((game) => ({
+            ...game,
+            GameTime: parseEasternTimestamp(game.GameTime),
+          }))
+        )
+      );
   }
 
   /**
@@ -96,6 +109,13 @@ export class BowlService {
   public getGameResults(year: number): Observable<GameResultModel[]> {
     return this.http.get<GameResultModel[]>(
       `${this.baseUrl}gameresults/list/${year}`
+    ).pipe(
+      map((results) =>
+        results.map((result) => ({
+          ...result,
+          game_time: parseEasternTimestamp(result.game_time),
+        }))
+      )
     );
   }
 
@@ -235,6 +255,22 @@ export class BowlService {
    */
   public getEntryWithPicks(entryId: string): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}entry/${entryId}`);
+  }
+
+  public hasIncompleteBonusPointGames(
+    entryIds: Array<string | number>
+  ): Observable<boolean> {
+    if (entryIds.length === 0) {
+      return of(false);
+    }
+
+    return forkJoin(
+      entryIds.map((entryId) => this.getEntryWithPicks(String(entryId)))
+    ).pipe(
+      map((entries) =>
+        entries.some((entry) => hasUnfilledBonusPointGames(entry?.picks))
+      )
+    );
   }
 
   /**

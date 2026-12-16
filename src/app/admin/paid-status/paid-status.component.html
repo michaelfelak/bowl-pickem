@@ -1,28 +1,28 @@
 <h3 style="text-align: center">
   <span class="label">
-    {{ numUnpaidEntries }} {{ 'admin.paidStatus.unpaid' | resource }} -
-    {{ numPaidEntries }} {{ 'admin.paidStatus.paid' | resource }} -
-    {{ numPaidEntries + numUnpaidEntries }} {{ 'admin.paidStatus.totalEntries' | resource }}
+    {{ numUnpaidEntries }} {{ 'admin_paidStatus_unpaid' | resource }} -
+    {{ numPaidEntries }} {{ 'admin_paidStatus_paid' | resource }} -
+    {{ numPaidEntries + numUnpaidEntries }} {{ 'admin_paidStatus_totalEntries' | resource }}
   </span>
 </h3>
 
 <div class="checkbox-container">
   <label>
     <input type="checkbox" [(ngModel)]="showPaidEntries" />
-    <span>{{ 'admin.paidStatus.showPaid' | resource }}</span>
+    <span>{{ 'admin_paidStatus_showPaid' | resource }}</span>
   </label>
 </div>
 
 <table class="center">
   <thead>
     <tr>
-      <th class="team-check hide-mobile">{{ 'admin.paidStatus.entryId' | resource }}</th>
-      <th class="team-check hide-mobile">{{ 'admin.paidStatus.submissionTime' | resource }}</th>
-      <th class="team-check">{{ 'admin.paidStatus.markPaid' | resource }}</th>
-      <th class="team-check hide-mobile">{{ 'admin.paidStatus.paid' | resource }}</th>
-      <th class="team-name">{{ 'admin.paidStatus.entry' | resource }}</th>
-      <th class="team-name">{{ 'admin.paidStatus.email' | resource }}</th>
-      <th class="team-check hide-mobile">{{ 'admin.paidStatus.deleteEntry' | resource }}</th>
+      <th class="team-check hide-mobile">{{ 'admin_paidStatus_entryId' | resource }}</th>
+      <th class="team-check hide-mobile">{{ 'admin_paidStatus_submissionTime' | resource }}</th>
+      <th class="team-check">{{ 'admin_paidStatus_markPaid' | resource }}</th>
+      <th class="team-check hide-mobile">{{ 'admin_paidStatus_paid' | resource }}</th>
+      <th class="team-name">{{ 'admin_paidStatus_entry' | resource }}</th>
+      <th class="team-name">{{ 'admin_paidStatus_email' | resource }}</th>
+      <th class="team-check hide-mobile">{{ 'admin_paidStatus_deleteEntry' | resource }}</th>
     </tr>
   </thead>
   <tbody>
@@ -34,7 +34,7 @@
         {{ entry.created_date | date : "short" }}
       </td>
       <td class="team-check" data-label="Mark as Paid">
-        <button type="button" (click)="togglePaid(entry.id!)">{{ 'admin.mark' | resource }}</button>
+        <button type="button" (click)="togglePaid(entry.id!)">{{ 'admin_mark' | resource }}</button>
       </td>
       <td class="team-check hide-mobile" data-label="Paid">
         <app-status-indicator [value]="entry.paid" />
@@ -46,7 +46,7 @@
         {{ entry.email }}
       </td>
       <td class="team-name hide-mobile" data-label="Delete">
-        <button type="button" (click)="deleteEntry(entry.id!)">{{ 'admin.delete' | resource }}</button>
+        <button type="button" (click)="deleteEntry(entry.id!)">{{ 'admin_delete' | resource }}</button>
       </td>
     </tr>
   </tbody>

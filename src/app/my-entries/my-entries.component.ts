@@ -9,6 +9,7 @@ import { SkyWaitService, SkyAlertModule } from '@skyux/indicators';
 import * as dayjs from 'dayjs';
 import { SettingsService } from '../shared/services/settings.service';
 import { ResourcePipe } from '../shared/pipes/resource.pipe';
+import { take } from 'rxjs/operators';
 
 interface EntryWithEditable extends Entry {
   isEditable?: boolean;
@@ -45,9 +46,6 @@ export class MyEntriesComponent implements OnInit {
     private waitService: SkyWaitService,
     private settings: SettingsService
   ) {
-    this.settings.settings$.subscribe((settings) => {
-      this.currentYear = settings.current_year;
-    });
     this.isAdmin = this.authService.isAdmin();
   }
 
@@ -61,7 +59,16 @@ export class MyEntriesComponent implements OnInit {
     }
 
     this.loadUserInfo();
-    this.loadData();
+    this.settings.settings$.pipe(take(1)).subscribe({
+      next: (settings) => {
+        this.currentYear = settings.current_year;
+        this.loadData();
+      },
+      error: () => {
+        this.handleError('Failed to load application settings');
+        this.isLoading = false;
+      },
+    });
   }
 
   private loadUserInfo(): void {
@@ -118,20 +125,13 @@ export class MyEntriesComponent implements OnInit {
   }
 
   private loadIncompleteEntryWarning(): void {
-    const userId = this.authService.getCurrentUserId();
-    if (!userId) {
-      this.showIncompleteEntryWarning = false;
-      return;
-    }
+    const entryIds = this.entries
+      .filter((entry) => entry.year === this.currentYear && entry.id)
+      .map((entry) => entry.id!);
 
-    this.bowlService.getStandings(this.currentYear).subscribe({
-      next: (standings) => {
-        const userIdNumber = Number(userId);
-        this.showIncompleteEntryWarning = standings.some(
-          (entry) =>
-            entry.user_id === userIdNumber &&
-            (entry.possible_points ?? 0) < 92
-        );
+    this.bowlService.hasIncompleteBonusPointGames(entryIds).subscribe({
+      next: (hasIncompleteEntry) => {
+        this.showIncompleteEntryWarning = hasIncompleteEntry;
       },
       error: () => {
         this.showIncompleteEntryWarning = false;

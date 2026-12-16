@@ -1,11 +1,11 @@
 <main *ngIf="!hideAllScores">
   <!-- Today's Games Section -->
   <div class="games-section">
-    <h1 class="header">{{ 'bowlScores.todaysGames' | resource }}</h1>
+    <h1 class="header">{{ 'bowlScores_todaysGames' | resource }}</h1>
 
     <!-- Empty State - No Games Today -->
     <div *ngIf="todaysGames.length === 0" class="empty-state">
-      <p>{{ 'bowlScores.noGamesToday' | resource }}</p>
+      <p>{{ 'bowlScores_noGamesToday' | resource }}</p>
     </div>
 
     <!-- Today's Games Table -->
@@ -16,25 +16,11 @@
             <th>Date</th>
             <th>Bowl</th>
             <th>Team 1</th>
-            <th
-              *ngIf="
-                (todaysGames | slice : 0 : 1)[0] &&
-                ((todaysGames | slice : 0 : 1)[0].score_1 ?? 0) +
-                  ((todaysGames | slice : 0 : 1)[0].score_2 ?? 0) >
-                  0
-              "
-            >
+            <th *ngIf="showTodaysScores">
               Score
             </th>
             <th>Team 2</th>
-            <th
-              *ngIf="
-                (todaysGames | slice : 0 : 1)[0] &&
-                ((todaysGames | slice : 0 : 1)[0].score_1 ?? 0) +
-                  ((todaysGames | slice : 0 : 1)[0].score_2 ?? 0) >
-                  0
-              "
-            >
+            <th *ngIf="showTodaysScores">
               Score
             </th>
           </tr>
@@ -42,7 +28,7 @@
         <tbody>
           <tr *ngFor="let bowl of todaysGames" class="today-game">
             <td class="game-date">
-              {{ bowl.game_time | date : "MMM dd - h:mm a" }}
+              {{ bowl.game_time | date : "MMM dd - h:mm a" : "America/New_York" }}
             </td>
             <td class="game-bowl">
               <button
@@ -60,7 +46,7 @@
                 [logoId]="bowl.team_1_logo_id"
               ></app-school-logo>
             </td>
-            <td class="game-score">
+            <td *ngIf="showTodaysScores" class="game-score">
               <span *ngIf="bowl.score_1">
                 {{ bowl.score_1 }}
               </span>
@@ -71,7 +57,7 @@
                 [logoId]="bowl.team_2_logo_id"
               ></app-school-logo>
             </td>
-            <td class="game-score">
+            <td *ngIf="showTodaysScores" class="game-score">
               <span *ngIf="bowl.score_2">
                 {{ bowl.score_2 }}
               </span>
@@ -84,11 +70,11 @@
 
   <!-- Upcoming Games Section -->
   <div class="games-section">
-    <h1 class="header">{{ 'bowlScores.upcomingGames' | resource }}</h1>
+    <h1 class="header">{{ 'bowlScores_upcomingGames' | resource }}</h1>
 
     <!-- Empty State - No Upcoming Games -->
     <div *ngIf="upcomingGames.length === 0" class="empty-state">
-      <p>{{ 'bowlScores.noUpcomingGames' | resource }}</p>
+      <p>{{ 'bowlScores_noUpcomingGames' | resource }}</p>
     </div>
 
     <!-- Upcoming Games Table -->
@@ -105,7 +91,7 @@
         <tbody>
           <tr *ngFor="let bowl of upcomingGames">
             <td class="game-date">
-              {{ bowl.game_time | date : "MMM dd - h:mm a" }}
+              {{ bowl.game_time | date : "MMM dd - h:mm a" : "America/New_York" }}
             </td>
             <td class="game-bowl">
               <button
@@ -137,11 +123,11 @@
 
   <!-- Bowl Scores Section -->
   <div class="games-section">
-    <h1 class="header">{{ 'bowlScores.completedGames' | resource }}</h1>
+    <h1 class="header">{{ 'bowlScores_completedGames' | resource }}</h1>
 
     <!-- Empty State - No Game Results -->
     <div *ngIf="gameResults.length === 0" class="empty-state">
-      <p>{{ 'bowlScores.noCompletedGames' | resource }}</p>
+      <p>{{ 'bowlScores_noCompletedGames' | resource }}</p>
     </div>
 
     <!-- Bowl Scores Table -->
@@ -160,7 +146,7 @@
         <tbody>
           <tr *ngFor="let bowl of gameResults">
             <td class="game-date">
-              {{ bowl.game_time | date : "MMM dd - h:mm a" }}
+              {{ bowl.game_time | date : "MMM dd - h:mm a" : "America/New_York" }}
             </td>
             <td class="game-bowl">
               <button

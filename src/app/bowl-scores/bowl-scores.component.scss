@@ -103,6 +103,11 @@ main {
 
         &.game-team {
           text-align: center !important;
+
+          app-school-logo {
+            display: flex;
+            justify-content: center;
+          }
         }
 
         &.game-score {

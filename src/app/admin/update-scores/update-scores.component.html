@@ -1,14 +1,14 @@
 <table class="center scores-table">
   <thead>
     <tr>
-      <th class="team-check hide-mobile">{{ 'admin.scores.game' | resource }}</th>
-      <th class="team-check">{{ 'admin.scores.bowlGame' | resource }}</th>
-      <th class="team-name hide-mobile">{{ 'admin.scores.dateTime' | resource }}</th>
-      <th class="team-name">{{ 'admin.scores.team1' | resource }}</th>
-      <th class="team-check">{{ 'admin.scores.score' | resource }}</th>
-      <th class="team-name">{{ 'admin.scores.team2' | resource }}</th>
-      <th class="team-check">{{ 'admin.scores.score' | resource }}</th>
-      <th class="team-check">{{ 'admin.action' | resource }}</th>
+      <th class="team-check hide-mobile">{{ 'admin_scores_game' | resource }}</th>
+      <th class="team-check">{{ 'admin_scores_bowlGame' | resource }}</th>
+      <th class="team-name hide-mobile">{{ 'admin_scores_dateTime' | resource }}</th>
+      <th class="team-name">{{ 'admin_scores_team1' | resource }}</th>
+      <th class="team-check">{{ 'admin_scores_score' | resource }}</th>
+      <th class="team-name">{{ 'admin_scores_team2' | resource }}</th>
+      <th class="team-check">{{ 'admin_scores_score' | resource }}</th>
+      <th class="team-check">{{ 'admin_action' | resource }}</th>
     </tr>
   </thead>
   <tbody>
@@ -22,7 +22,7 @@
             {{ bowl.bowl_name }}
           </td>
           <td class="team-name hide-mobile" data-label="Date/Time">
-            {{ bowl.game_time | date : "short" }}
+            {{ bowl.game_time | date : "short" : "America/New_York" }}
           </td>
           <td class="team-name" data-label="Team 1">
             {{ bowl.team_1_name }}
@@ -48,7 +48,7 @@
           </td>
           <td class="team-check" data-label="Action">
             <button type="button" (click)="updateBowlScore(bowl.game_id!)" class="update-btn">
-              {{ 'admin.update' | resource }}
+              {{ 'admin_update' | resource }}
             </button>
           </td>
         </tr>

@@ -3,14 +3,14 @@
   <!-- Platform App Switcher -->
   <app-platform-switcher></app-platform-switcher>
 
-  <p>{{ 'navigation.appName' | resource }} <span *ngIf="isAdmin" class="admin-badge">{{ 'navigation.admin' | resource }}</span></p>
+  <p>{{ 'navigation_appName' | resource }} <span *ngIf="isAdmin" class="admin-badge">{{ 'navigation_admin' | resource }}</span></p>
 
   <!-- Hamburger Menu -->
   <button
     class="hamburger"
     [class.open]="menuOpen"
     (click)="toggleMenu()"
-    [attr.aria-label]="'navigation.toggleMenu' | resource"
+    [attr.aria-label]="'navigation_toggleMenu' | resource"
   >
     <span></span>
     <span></span>
@@ -19,34 +19,34 @@
 
   <!-- Desktop Navigation -->
   <nav class="nav-menu">
-    <a routerLink="" (click)="closeMenu()">{{ 'navigation.home' | resource }}</a>
+    <a routerLink="" (click)="closeMenu()">{{ 'navigation_home' | resource }}</a>
     <a *ngIf="showSubmit" routerLink="picks" (click)="closeMenu()"
-      >{{ 'navigation.submitEntry' | resource }}</a
+      >{{ 'navigation_submitEntry' | resource }}</a
     >
     <a routerLink="my-entries" (click)="closeMenu()"
-      >{{ 'navigation.myProfile' | resource }}</a
+      >{{ 'navigation_myProfile' | resource }}</a
     >
-    <a routerLink="scores" (click)="closeMenu()">{{ 'navigation.scores' | resource }}</a>
-    <a routerLink="standings" (click)="closeMenu()">{{ 'navigation.standings' | resource }}</a>
-    <a routerLink="pick-breakdowns" (click)="closeMenu()">{{ 'navigation.pickBreakdown' | resource }}</a>
-    <a routerLink="about" (click)="closeMenu()">{{ 'navigation.about' | resource }}</a>
-    <a *ngIf="isAdmin" routerLink="admin" (click)="closeMenu()">{{ 'navigation.adminMenu' | resource }}</a>
+    <a routerLink="scores" (click)="closeMenu()">{{ 'navigation_scores' | resource }}</a>
+    <a routerLink="standings" (click)="closeMenu()">{{ 'navigation_standings' | resource }}</a>
+    <a routerLink="pick-breakdowns" (click)="closeMenu()">{{ 'navigation_pickBreakdown' | resource }}</a>
+    <a routerLink="about" (click)="closeMenu()">{{ 'navigation_about' | resource }}</a>
+    <a *ngIf="isAdmin" routerLink="admin" (click)="closeMenu()">{{ 'navigation_adminMenu' | resource }}</a>
   </nav>
 
   <!-- Mobile Navigation -->
   <nav class="mobile-menu" [class.open]="menuOpen">
-    <a routerLink="" (click)="closeMenu()">{{ 'navigation.home' | resource }}</a>
+    <a routerLink="" (click)="closeMenu()">{{ 'navigation_home' | resource }}</a>
     <a *ngIf="showSubmit" routerLink="picks" (click)="closeMenu()"
-      >{{ 'navigation.submitEntry' | resource }}</a
+      >{{ 'navigation_submitEntry' | resource }}</a
     >
     <a routerLink="my-entries" (click)="closeMenu()"
-      >{{ 'navigation.myProfile' | resource }}</a
+      >{{ 'navigation_myProfile' | resource }}</a
     >
-    <a routerLink="scores" (click)="closeMenu()">{{ 'navigation.scores' | resource }}</a>
-    <a routerLink="standings" (click)="closeMenu()">{{ 'navigation.standings' | resource }}</a>
-    <a routerLink="pick-breakdowns" (click)="closeMenu()">{{ 'navigation.pickBreakdown' | resource }}</a>
-    <a routerLink="about" (click)="closeMenu()">{{ 'navigation.about' | resource }}</a>
-    <a *ngIf="isAdmin" routerLink="admin" (click)="closeMenu()">{{ 'navigation.adminMenu' | resource }}</a>
+    <a routerLink="scores" (click)="closeMenu()">{{ 'navigation_scores' | resource }}</a>
+    <a routerLink="standings" (click)="closeMenu()">{{ 'navigation_standings' | resource }}</a>
+    <a routerLink="pick-breakdowns" (click)="closeMenu()">{{ 'navigation_pickBreakdown' | resource }}</a>
+    <a routerLink="about" (click)="closeMenu()">{{ 'navigation_about' | resource }}</a>
+    <a *ngIf="isAdmin" routerLink="admin" (click)="closeMenu()">{{ 'navigation_adminMenu' | resource }}</a>
   </nav>
 
   <!-- Auth Section -->
@@ -59,7 +59,7 @@
           class="user-avatar"
           (click)="toggleUserDropdown()"
           [title]="'User menu for ' + (currentUser$ | async)"
-          [attr.aria-label]="'navigation.userMenu' | resource"
+          [attr.aria-label]="'navigation_userMenu' | resource"
         >
           {{ (currentUser$ | async)?.[0]?.toUpperCase() }}
         </button>
@@ -68,22 +68,22 @@
         <div class="user-dropdown" *ngIf="showUserDropdown">
           <div class="dropdown-username">
             {{ currentUser$ | async }}
-            <span *ngIf="isAdmin" class="admin-badge">{{ 'navigation.admin' | resource }}</span>
+            <span *ngIf="isAdmin" class="admin-badge">{{ 'navigation_admin' | resource }}</span>
           </div>
           <button
             class="dropdown-item"
             (click)="navigateToMyProfile()"
           >
-            {{ 'navigation.myProfile' | resource }}
+            {{ 'navigation_myProfile' | resource }}
           </button>
           <button class="dropdown-item logout-item" (click)="logout()">
-            {{ 'navigation.logout' | resource }}
+            {{ 'navigation_logout' | resource }}
           </button>
         </div>
       </div>
     </ng-container>
     <ng-template #notLoggedIn>
-      <button (click)="login()">{{ 'navigation.login' | resource }}</button>
+      <button (click)="login()">{{ 'navigation_login' | resource }}</button>
     </ng-template>
   </div>
 </div>

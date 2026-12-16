@@ -39,11 +39,17 @@ export class HomeComponent implements OnInit {
         this.bowlService.getStandings(settings.current_year).subscribe({
           next: (standings) => {
             const userIdNumber = Number(userId);
-            this.showIncompleteEntryWarning = standings.some(
-              (entry) =>
-                entry.user_id === userIdNumber &&
-                (entry.possible_points ?? 0) < 92
-            );
+            const entryIds = standings
+              .filter((entry) => entry.user_id === userIdNumber && entry.entry_id)
+              .map((entry) => entry.entry_id!);
+            this.bowlService.hasIncompleteBonusPointGames(entryIds).subscribe({
+              next: (hasIncompleteEntry) => {
+                this.showIncompleteEntryWarning = hasIncompleteEntry;
+              },
+              error: () => {
+                this.showIncompleteEntryWarning = false;
+              },
+            });
           },
           error: () => {
             this.showIncompleteEntryWarning = false;

@@ -170,7 +170,15 @@ export class ViewEntryComponent implements OnInit {
 
   public formatGameTime(gameTime: string | undefined): string {
     if (!gameTime) return 'TBD';
-    return dayjs(gameTime).format('MMM DD, YYYY h:mm A');
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(gameTime));
   }
 
   /**

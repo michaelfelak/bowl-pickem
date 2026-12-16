@@ -1,10 +1,10 @@
 <div class="blog-container">
   <div *ngIf="isLoading" class="loading-message">
-    {{ 'blog.loading' | resource }}
+    {{ 'blog_loading' | resource }}
   </div>
 
   <div *ngIf="!isLoading && blogs.length === 0" class="no-blogs-message">
-    <p>{{ 'blog.noEntries' | resource }}</p>
+    <p>{{ 'blog_noEntries' | resource }}</p>
   </div>
 
   <sky-repeater *ngIf="!isLoading && blogs.length > 0">
@@ -23,7 +23,7 @@
             *ngIf="isAdmin"
             (click)="deleteBlogPost(blog.id)"
             class="delete-blog-btn"
-            title="{{ 'blog.deletePostTitle' | resource }}"
+            title="{{ 'blog_deletePostTitle' | resource }}"
           >
             Delete
           </button>
