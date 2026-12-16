@@ -82,8 +82,22 @@
         <thead>
           <tr>
             <th class="entry-col">{{ 'common_entry' | resource }}</th>
-            <th class="pick-col">{{ team1name }}</th>
-            <th class="pick-col">{{ team2name }}</th>
+            <th class="pick-col">
+              <div class="team-header">
+                <app-school-logo
+                  [schoolName]="team1name"
+                  [logoId]="team1logo_id"
+                ></app-school-logo>
+              </div>
+            </th>
+            <th class="pick-col">
+              <div class="team-header">
+                <app-school-logo
+                  [schoolName]="team2name"
+                  [logoId]="team2logo_id"
+                ></app-school-logo>
+              </div>
+            </th>
             <th class="points-col">{{ 'common_points' | resource }}</th>
           </tr>
         </thead>

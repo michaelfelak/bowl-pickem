@@ -151,6 +151,32 @@
   }
 }
 
+.entry-name-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+
+  label {
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  input {
+    max-width: 420px;
+    padding: 9px 10px;
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+    font: inherit;
+  }
+
+  .field-error {
+    color: #c62828;
+    font-size: 12px;
+  }
+}
+
 .playoff-summary {
   margin-bottom: 20px;
   padding: 16px;

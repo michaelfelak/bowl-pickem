@@ -18,6 +18,19 @@
     <span class="summary-item">{{ 'common_submitted' | resource }}: {{ formatDate(entry.timestamp || entry.created_date) }}</span>
   </div>
 
+  <div *ngIf="entry && !isLoading" class="entry-name-editor">
+    <label for="entry-name">{{ 'common_entryName' | resource }}</label>
+    <input
+      id="entry-name"
+      type="text"
+      [formControl]="entryNameControl"
+      maxlength="100"
+    />
+    <div *ngIf="entryNameControl.invalid && entryNameControl.touched" class="field-error">
+      Please enter an entry name.
+    </div>
+  </div>
+
   <!-- Game Count Header -->
   <div class="game-count-header" *ngIf="!isLoading && picks.length > 0">
     <div class="game-count-item">

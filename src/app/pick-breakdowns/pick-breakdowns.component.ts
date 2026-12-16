@@ -34,6 +34,7 @@ interface GameBreakdown {
   score1: number;
   score2: number;
   isCompleted: boolean;
+  hasStarted: boolean;
 }
 
 @Component({
@@ -111,6 +112,8 @@ export class PickBreakdownsComponent implements OnInit {
   }
 
   private async createGameBreakdown(game: GameResultModel, picks: any[]): Promise<GameBreakdown> {
+    const team1LogoId = game.team_1_logo_id || picks.find((pick) => pick.team_1_logo_id)?.team_1_logo_id || '';
+    const team2LogoId = game.team_2_logo_id || picks.find((pick) => pick.team_2_logo_id)?.team_2_logo_id || '';
     const team1Picks = picks.filter((p) => p.team_1_picked === true).length;
     const team2Picks = picks.filter((p) => p.team_2_picked === true).length;
     const totalPicks = team1Picks + team2Picks;
@@ -129,6 +132,7 @@ export class PickBreakdownsComponent implements OnInit {
     const pointsGradient = this.generatePointsGradient(onePointPercentage, threePointPercentage, fivePointPercentage, tenPointPercentage);
 
     const isCompleted = game.score_1! + game.score_2! > 0;
+    const hasStarted = this.hasGameStarted(game);
 
     // Calculate point distribution by team
     const pointDistributionByTeam: { [points: number]: { team1: number; team2: number } } = {};
@@ -141,8 +145,8 @@ export class PickBreakdownsComponent implements OnInit {
     });
 
     // Extract dominant colors from logos
-    let team1Color = await this.extractDominantColor(game.team_1_logo_id!);
-    let team2Color = await this.extractDominantColor(game.team_2_logo_id!);
+    let team1Color = await this.extractDominantColor(team1LogoId);
+    let team2Color = await this.extractDominantColor(team2LogoId);
     
     // Check if colors are too similar and adjust if needed
     if (this.areColorsSimilar(team1Color, team2Color)) {
@@ -154,8 +158,8 @@ export class PickBreakdownsComponent implements OnInit {
       bowlName: game.bowl_name!,
       team1Name: game.team_1_name!,
       team2Name: game.team_2_name!,
-      team1LogoId: game.team_1_logo_id!,
-      team2LogoId: game.team_2_logo_id!,
+      team1LogoId: team1LogoId,
+      team2LogoId: team2LogoId,
       team1Picks: team1Picks,
       team2Picks: team2Picks,
       team1PickPercentage: totalPicks > 0 ? Math.round((team1Picks / totalPicks) * 100) : 0,
@@ -174,7 +178,8 @@ export class PickBreakdownsComponent implements OnInit {
       team2Color: team2Color,
       score1: game.score_1!,
       score2: game.score_2!,
-      isCompleted: isCompleted
+      isCompleted: isCompleted,
+      hasStarted: hasStarted
     };
   }
 
@@ -226,6 +231,11 @@ export class PickBreakdownsComponent implements OnInit {
 
   private extractDominantColor(logoId: string): Promise<string> {
     return new Promise((resolve) => {
+      if (!logoId) {
+        resolve('#014d0e');
+        return;
+      }
+
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -290,7 +300,7 @@ export class PickBreakdownsComponent implements OnInit {
   }
 
   public canShowLogo(logoId: string): boolean {
-    return !this.failedLogos.has(logoId);
+    return !!logoId && !this.failedLogos.has(logoId);
   }
 
   public getFinalScoreText(game: GameBreakdown): string {

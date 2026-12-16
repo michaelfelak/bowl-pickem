@@ -86,9 +86,21 @@ export class StandingsComponent implements OnInit {
         this.userEntries = result.filter(
           (entry) => entry.user_id === userIdNum
         );
-        this.showIncompleteEntryWarning =
-          year === this.currentContestYear &&
-          this.userEntries.some((entry) => (entry.possible_points ?? 0) < 92);
+        const entryIds = this.userEntries
+          .filter((entry) => entry.entry_id)
+          .map((entry) => entry.entry_id!);
+        if (year === this.currentContestYear) {
+          this.svc.hasIncompleteBonusPointGames(entryIds).subscribe({
+            next: (hasIncompleteEntry) => {
+              this.showIncompleteEntryWarning = hasIncompleteEntry;
+            },
+            error: () => {
+              this.showIncompleteEntryWarning = false;
+            },
+          });
+        } else {
+          this.showIncompleteEntryWarning = false;
+        }
       } else {
         this.showIncompleteEntryWarning = false;
       }
