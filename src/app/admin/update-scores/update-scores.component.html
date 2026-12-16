@@ -22,7 +22,7 @@
             {{ bowl.bowl_name }}
           </td>
           <td class="team-name hide-mobile" data-label="Date/Time">
-            {{ bowl.game_time | date : "short" }}
+            {{ bowl.game_time | date : "short" : "America/New_York" }}
           </td>
           <td class="team-name" data-label="Team 1">
             {{ bowl.team_1_name }}

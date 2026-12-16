@@ -237,8 +237,7 @@ export class EditEntryComponent implements OnInit {
       // Try to get game time from games array first, then fall back to pick's game_time
       const gameTimeStr = game?.GameTime || pick.game_time;
       const gameTime = gameTimeStr ? dayjs(gameTimeStr) : null;
-      // Add 4 hours to current time to account for timezone offset
-      const now = dayjs().add(1, 'hours');
+      const now = dayjs();
       const hasStarted = gameTime ? now.isAfter(gameTime) : false;
 
       // Allow editing only if game time is in the future
@@ -250,13 +249,25 @@ export class EditEntryComponent implements OnInit {
       return {
         ...pick,
         gameLabel: this.getGameLabel(pick),
-        gameTime: gameTime?.format('MMM DD, YYYY h:mm A') || 'TBD',
+        gameTime: gameTime ? this.formatGameTime(gameTime.toDate()) : 'TBD',
         isPicked: !!(pick.team_1_picked || pick.team_2_picked),
         isEditable: isEditable,
         hasStarted: hasStarted,
         isFinished: isFinished,
       };
     });
+  }
+
+  private formatGameTime(gameTime: Date): string {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(gameTime);
   }
 
   private setPlayoffSchools(schools: PlayoffSchool[]): void {

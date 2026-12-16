@@ -131,7 +131,7 @@
                   <div class="game-teams">{{ pick.team_1_name }} vs {{ pick.team_2_name }}</div>
                   <div class="game-time">
                     <strong>{{ 'editEntry_gameTime' | resource }}:</strong>
-                    {{ pick.game_time | date : "MMM d, yyyy h:mm a" }}
+                    {{ pick.game_time | date : "MMM d, yyyy h:mm a" : "America/New_York" }}
                   </div>
                 </td>
                 <td class="team-cell">
@@ -239,7 +239,7 @@
             *ngFor="let pick of playoffPicks; let i = index"
           >
             <td class="team-date">
-              {{ pick.game_time | date }}
+              {{ pick.game_time | date : "mediumDate" : "America/New_York" }}
             </td>
             <td class="team-name" style="border-left: 1px solid black">
               {{ pick.bowl_name }}
@@ -324,7 +324,7 @@
               *ngFor="let pick of championshipPicks; let i = index"
             >
               <td class="team-date">
-                {{ pick.game_time | date }}
+                {{ pick.game_time | date : "mediumDate" : "America/New_York" }}
               </td>
               <td class="team-name" style="border-left: 1px solid black">
                 {{ pick.bowl_name }}

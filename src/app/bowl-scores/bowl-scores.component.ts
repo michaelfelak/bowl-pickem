@@ -33,6 +33,7 @@ export class BowlScoresComponent implements OnInit {
   public gameResults: GameResultModel[] = [];
   public upcomingGames: GameResultModel[] = [];
   public todaysGames: GameResultModel[] = [];
+  public showTodaysScores = false;
   public bowls: Bowl[] = [];
   public schools: School[] = [];
   public todaysDate = '';
@@ -40,6 +41,12 @@ export class BowlScoresComponent implements OnInit {
   @Input() public hideAllScores = false;
   public isAdmin = false;
   private currentYear: number = 0;
+  private readonly easternDateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
 
   constructor(
     private svc: BowlService,
@@ -74,12 +81,15 @@ export class BowlScoresComponent implements OnInit {
           this.upcomingGames = result.filter((game) => {
             return (
               (game.score_1 ?? 0) + (game.score_2 ?? 0) === 0 &&
-              new Date(game.game_time!).getDate() !== new Date().getDate()
+              !this.isTodayInEasternTime(game.game_time)
             );
           });
           this.todaysGames = result.filter((game) => {
-            return new Date(game.game_time!).getDate() === new Date().getDate();
+            return this.isTodayInEasternTime(game.game_time);
           });
+          this.showTodaysScores = this.todaysGames.some(
+            (game) => (game.score_1 ?? 0) + (game.score_2 ?? 0) > 0
+          );
           this.sortGamesResultsByDate();
           return this.svc.getBowlList();
         }),
@@ -89,6 +99,17 @@ export class BowlScoresComponent implements OnInit {
         })
       )
       .subscribe();
+  }
+
+  private isTodayInEasternTime(gameTime: Date | undefined): boolean {
+    if (!gameTime) {
+      return false;
+    }
+
+    return (
+      this.easternDateFormatter.format(new Date(gameTime)) ===
+      this.easternDateFormatter.format(new Date())
+    );
   }
 
   public getSchoolFromID(id: string): School {

@@ -36,7 +36,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let pick of picks; let i = index" [class.alt-row]="i % 2 === 1">
-          <td class="team-date">{{ pick.game_time | date : "MMM dd" }}</td>
+          <td class="team-date">{{ pick.game_time | date : "MMM dd" : "America/New_York" }}</td>
           <td class="team-name-short">{{ pick.bowl_name }}</td>
           <td class="team-check"><sky-icon icon="check-circle" *ngIf="pick.team_1_picked"></sky-icon></td>
           <td class="team-name-short"><app-school-logo [schoolName]="pick.team_1_name!" [logoId]="pick.team_1_logo_id"></app-school-logo></td>
