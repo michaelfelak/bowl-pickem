@@ -10,25 +10,29 @@
     </div>
   </div>
 
+  <div *ngIf="playoffDiagnostic" class="diagnostic-alert">
+    <strong>Playoff data diagnostic:</strong> {{ playoffDiagnostic }}
+  </div>
+
   <!-- Championship Game Section -->
   <div *ngIf="hasPlayoffPicks" class="championship-section">
     <h3 class="section-title">{{ 'common_championshipGame' | resource }}</h3>
 
-    <div class="playoff-pick">
+    <div *ngIf="playoffPicks.school_1 || playoffPicks.school_2" class="playoff-pick">
       <div class="playoff-matchup">
-        <div class="team-pick">
+        <div *ngIf="playoffPicks.school_1" class="team-pick">
           <app-status-indicator [value]="playoffPicks.school_1_correct" />
           <app-school-logo [schoolName]="playoffPicks.school_1" [logoId]="playoffPicks.school_1_logo_id"></app-school-logo>
         </div>
-        <span class="vs-text">{{ 'common_vs' | resource }}</span>
-        <div class="team-pick">
+        <span *ngIf="playoffPicks.school_1 && playoffPicks.school_2" class="vs-text">{{ 'common_vs' | resource }}</span>
+        <div *ngIf="playoffPicks.school_2" class="team-pick">
           <app-status-indicator [value]="playoffPicks.school_2_correct" />
           <app-school-logo [schoolName]="playoffPicks.school_2" [logoId]="playoffPicks.school_2_logo_id"></app-school-logo>
         </div>
       </div>
     </div>
 
-    <div class="playoff-pick">
+    <div *ngIf="playoffPicks.champion" class="playoff-pick">
       <h4 class="champion-title">{{ 'common_nationalChampion' | resource }}</h4>
       <div class="champion-matchup">
         <div class="team-pick">

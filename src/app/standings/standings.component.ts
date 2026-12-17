@@ -78,12 +78,13 @@ export class StandingsComponent implements OnInit {
     // this.waitSvc.beginNonBlockingPageWait();
 
     this.svc.getStandings(year).subscribe((result: StandingsEntry[]) => {
-      this.standings = rankStandings(result);
+      const rankedStandings = rankStandings(result);
+      this.standings = rankedStandings;
 
       // Filter user entries if logged in and user_id data is available
       if (this.isLoggedIn && this.currentUserId) {
         const userIdNum = parseInt(this.currentUserId, 10);
-        this.userEntries = result.filter(
+        this.userEntries = rankedStandings.filter(
           (entry) => entry.user_id === userIdNum
         );
         const entryIds = this.userEntries
