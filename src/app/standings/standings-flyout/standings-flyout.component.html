@@ -10,12 +10,12 @@
     </div>
   </div>
 
-  <div *ngIf="playoffDiagnostic" class="diagnostic-alert">
+  <div *ngIf="isAdmin && playoffDiagnostic" class="diagnostic-alert">
     <strong>Playoff data diagnostic:</strong> {{ playoffDiagnostic }}
   </div>
 
   <!-- Championship Game Section -->
-  <div *ngIf="hasPlayoffPicks" class="championship-section">
+  <div *ngIf="shouldShowPlayoffPicks && hasPlayoffPicks" class="championship-section">
     <h3 class="section-title">{{ 'common_championshipGame' | resource }}</h3>
 
     <div *ngIf="playoffPicks.school_1 || playoffPicks.school_2" class="playoff-pick">

@@ -64,6 +64,18 @@ export class StandingsFlyoutComponent implements OnInit {
     );
   }
 
+  public get hasDeterminedPlayoffResult(): boolean {
+    return [
+      this.playoffPicks?.school_1_correct,
+      this.playoffPicks?.school_2_correct,
+      this.playoffPicks?.champion_correct,
+    ].some((value) => typeof value === 'boolean');
+  }
+
+  public get shouldShowPlayoffPicks(): boolean {
+    return this.isAdmin || this.hasDeterminedPlayoffResult;
+  }
+
   public checkIfAllBowlGamesPlayed(): boolean {
     if (!this.entry.picks || this.entry.picks.length === 0) {
       return false;
@@ -94,7 +106,15 @@ export class StandingsFlyoutComponent implements OnInit {
         mergeMap((playoffResult) => {
           this.playoffPicks = playoffResult || {};
           if (playoffResult && this.hasPlayoffPicks) {
-            this.playoffDiagnostic = '';
+            if (this.shouldShowPlayoffPicks) {
+              this.playoffDiagnostic = '';
+            } else {
+              this.playoffDiagnostic =
+                'Championship picks are hidden until the result is determined.';
+              console.info('Flyout playoff picks hidden until result is determined', {
+                entryId: this.context.entryId,
+              });
+            }
           } else if (!this.playoffDiagnostic.startsWith('Playoff picks endpoint failed')) {
             this.playoffDiagnostic =
               'Playoff picks endpoint returned no championship or champion values for this entry.';
