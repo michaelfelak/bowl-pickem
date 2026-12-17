@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css?family=Titillium+Web&display=swap');
+
 :host {
   display: block;
 }
@@ -39,6 +41,16 @@ main {
   margin-bottom: 12px;
   margin-left: 8px;
   z-index: 100;
+}
+
+.diagnostic-alert {
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  background-color: #fff8e1;
+  border-left: 4px solid #f9a825;
+  color: #6d4c41;
+  border-radius: 4px;
+  font-size: 13px;
 }
 
 .flyout-header {

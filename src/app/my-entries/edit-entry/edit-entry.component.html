@@ -31,6 +31,10 @@
     </div>
   </div>
 
+  <div *ngIf="!isLoading && playoffDiagnostic" class="diagnostic-alert">
+    <strong>Playoff data diagnostic:</strong> {{ playoffDiagnostic }}
+  </div>
+
   <!-- Game Count Header -->
   <div class="game-count-header" *ngIf="!isLoading && picks.length > 0">
     <div class="game-count-item">

@@ -31,6 +31,7 @@ export class StandingsFlyoutComponent implements OnInit {
   public isAdmin = false;
   public isUserOwnEntry = false;
   public currentUserId: string | null = null;
+  public playoffDiagnostic = 'Loading playoff picks...';
 
   constructor(
     public context: StandingsFlyoutContext,
@@ -57,8 +58,8 @@ export class StandingsFlyoutComponent implements OnInit {
 
   public get hasPlayoffPicks(): boolean {
     return Boolean(
-      this.playoffPicks?.school_1 &&
-      this.playoffPicks?.school_2 &&
+      this.playoffPicks?.school_1 ||
+      this.playoffPicks?.school_2 ||
       this.playoffPicks?.champion
     );
   }
@@ -82,11 +83,26 @@ export class StandingsFlyoutComponent implements OnInit {
       .getPlayoffPickForFlyout(this.context.entryId)
       .pipe(
         catchError((error) => {
-          console.error('Unable to load playoff picks for flyout', error);
+          this.playoffDiagnostic =
+            'Playoff picks endpoint failed; no championship or champion data was rendered.';
+          console.error('Unable to load playoff picks for flyout', {
+            entryId: this.context.entryId,
+            error,
+          });
           return of(null);
         }),
         mergeMap((playoffResult) => {
           this.playoffPicks = playoffResult || {};
+          if (playoffResult && this.hasPlayoffPicks) {
+            this.playoffDiagnostic = '';
+          } else if (!this.playoffDiagnostic.startsWith('Playoff picks endpoint failed')) {
+            this.playoffDiagnostic =
+              'Playoff picks endpoint returned no championship or champion values for this entry.';
+            console.warn('Flyout playoff data diagnostic', {
+              entryId: this.context.entryId,
+              response: playoffResult,
+            });
+          }
           return this.svc.getStandingsEntry(this.context.entryId);
         })
       )

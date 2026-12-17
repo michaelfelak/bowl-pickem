@@ -79,6 +79,7 @@ export class EditEntryComponent implements OnInit {
   public showSuccess = false;
   public errorMsg: string = '';
   public successMsg: string = '';
+  public playoffDiagnostic = '';
   public entryId: string = '';
   public currentYear: number = 0;
   public showConfirmationModal = false;
@@ -200,17 +201,14 @@ export class EditEntryComponent implements OnInit {
   private loadData(): void {
     this.waitService.beginNonBlockingPageWait();
 
-    // Load games and entry data in parallel
     const currentUserId = this.authService.getCurrentUserId();
     Promise.all([
-      this.bowlService.getGames(this.currentYear).toPromise(),
       this.bowlService.getEntryWithPicks(this.entryId).toPromise(),
-      this.bowlService.getPlayoffSchools(this.currentYear).toPromise(),
       currentUserId
         ? this.bowlService.getUserEntries(currentUserId).toPromise()
         : Promise.resolve([]),
     ])
-      .then(([games, entryData, playoffSchools, userEntries]) => {
+      .then(([entryData, userEntries]) => {
         if (!this.isEntryOwner(entryData, userEntries || [])) {
           this.handleError('You are not authorized to edit this entry.');
           this.waitService.endNonBlockingPageWait();
@@ -219,37 +217,77 @@ export class EditEntryComponent implements OnInit {
         }
 
         this.entryOwnershipVerified = true;
-        this.games = games || [];
         this.entry = entryData;
+        const entryYear = entryData?.year || this.currentYear;
+        this.currentYear = entryYear;
         this.entryNameControl.setValue(
           entryData?.name || entryData?.entry_name || '',
           { emitEvent: false }
         );
         this.playoffPick = entryData?.playoff_pick || null;
-        this.setPlayoffSchools(playoffSchools || []);
-        this.setPlayoffFormValues();
-        this.processPicks(entryData?.picks || []);
-        this.buildPickForm();
-        this.setupFormValueChanges();
+        return Promise.all([
+          this.bowlService.getGames(entryYear).toPromise(),
+          this.bowlService.getPlayoffSchools(entryYear).toPromise(),
+        ]).then(([games, playoffSchools]) => {
+          this.games = games || [];
+          this.setPlayoffSchools(playoffSchools || []);
+          this.setPlayoffFormValues();
+          this.processPicks(entryData?.picks || []);
+          this.buildPickForm();
+          this.setupFormValueChanges();
+          this.setPlayoffDiagnostic(entryYear);
 
-        // TODO reenable for production
-        // Check if all games have started
-        // const allStarted = this.picks.every((p) => p.hasStarted);
-        // if (allStarted) {
-        //   this.handleError(
-        //     'All games for this entry have already started and cannot be edited.'
-        //   );
-        // }
-
-        this.waitService.endNonBlockingPageWait();
-        this.isLoading = false;
-        this.validatePicks();
+          this.waitService.endNonBlockingPageWait();
+          this.isLoading = false;
+          this.validatePicks();
+        });
       })
       .catch((error) => {
+        this.playoffDiagnostic =
+          'Playoff data request failed; championship controls may not display.';
+        console.error('Unable to load edit-entry data', {
+          entryId: this.entryId,
+          year: this.currentYear,
+          error,
+        });
         this.handleError('Failed to load entry details');
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       });
+  }
+
+  private setPlayoffDiagnostic(year: number): void {
+    const selectedIds = [
+      this.playoffPick?.school1_id,
+      this.playoffPick?.school2_id,
+      this.playoffPick?.champion_school_id,
+    ].filter((id): id is number => id !== undefined && id !== null);
+    const availableIds = new Set(
+      this.playoffSchools.map((school) => school.school_id)
+    );
+
+    if (this.playoffSchools.length === 0) {
+      this.playoffDiagnostic =
+        `Playoff school endpoint returned no schools for year ${year}; championship controls cannot display.`;
+    } else if (!this.playoffPick) {
+      this.playoffDiagnostic =
+        `Entry endpoint returned no saved playoff pick for entry ${this.entryId}.`;
+    } else if (selectedIds.some((id) => !availableIds.has(id))) {
+      this.playoffDiagnostic =
+        `Entry returned playoff pick IDs [${selectedIds.join(', ')}], but the year ${year} school list does not contain all of them.`;
+    } else {
+      this.playoffDiagnostic = '';
+    }
+
+    if (this.playoffDiagnostic) {
+      console.warn('Edit-entry playoff data diagnostic', {
+        entryId: this.entryId,
+        year,
+        playoffPick: this.playoffPick,
+        playoffSchoolCount: this.playoffSchools.length,
+        message: this.playoffDiagnostic,
+      });
+    }
   }
 
   /**
