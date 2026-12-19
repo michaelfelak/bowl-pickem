@@ -270,6 +270,7 @@
   "editEntry_championshipSecondTeam": "Championship Second Team",
   "editEntry_nationalChampion": "National Champion",
   "editEntry_selectChampion": "Select Champion",
+  "editEntry_championshipPicksLocked": "Championship and national champion selections are locked because a CFP First Round game has started.",
   "myEntries_backToMyEntries": "Back To My Entries",
   "myEntries_loginRequired": "Login Required",
   "myEntries_loginRequiredMessage": "Login Required Message",
