@@ -167,6 +167,9 @@
       <h2>{{ 'editEntry_championshipPicks' | resource }}</h2>
       <span class="playoff-summary-points">{{ 'editEntry_championshipPoints' | resource }}</span>
     </div>
+    <div *ngIf="championshipSelectionsLocked" class="diagnostic-alert">
+      {{ 'editEntry_championshipPicksLocked' | resource }}
+    </div>
     <div class="playoff-summary-grid">
       <div class="playoff-summary-item">
         <label class="playoff-summary-label" for="edit-playoff-school-1">

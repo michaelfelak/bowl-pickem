@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormsModule,
@@ -16,6 +16,7 @@ import {
   Entry,
   PickModel,
   Game,
+  Bowl,
   PlayoffPick,
   PlayoffPickRequest,
   PlayoffSchool,
@@ -64,10 +65,11 @@ interface EditablePick extends PickModel {
   templateUrl: './edit-entry.component.html',
   styleUrls: ['./edit-entry.component.scss'],
 })
-export class EditEntryComponent implements OnInit {
+export class EditEntryComponent implements OnDestroy, OnInit {
   public entry: Entry | null = null;
   public picks: EditablePick[] = [];
   public games: Game[] = [];
+  public bowls: Bowl[] = [];
   public playoffPick: PlayoffPick | null = null;
   public playoffSchools: PlayoffSchool[] = [];
   public playoffSchoolsA: PlayoffSchool[] = [];
@@ -84,6 +86,8 @@ export class EditEntryComponent implements OnInit {
   public currentYear: number = 0;
   public showConfirmationModal = false;
   public confirmationChanges: EditChange[] = [];
+  public championshipSelectionsLocked = false;
+  private championshipLockInterval?: ReturnType<typeof setInterval>;
 
   // Validation state
   public validationResult: ValidationResult | null = null;
@@ -227,15 +231,22 @@ export class EditEntryComponent implements OnInit {
         this.playoffPick = entryData?.playoff_pick || null;
         return Promise.all([
           this.bowlService.getGames(entryYear).toPromise(),
+          this.bowlService.getBowlList().toPromise(),
           this.bowlService.getPlayoffSchools(entryYear).toPromise(),
-        ]).then(([games, playoffSchools]) => {
+        ]).then(([games, bowls, playoffSchools]) => {
           this.games = games || [];
+          this.bowls = bowls || [];
           this.setPlayoffSchools(playoffSchools || []);
           this.setPlayoffFormValues();
+          this.updateChampionshipSelectionLock();
           this.processPicks(entryData?.picks || []);
           this.buildPickForm();
           this.setupFormValueChanges();
           this.setPlayoffDiagnostic(entryYear);
+          this.championshipLockInterval = setInterval(
+            () => this.updateChampionshipSelectionLock(),
+            1000
+          );
 
           this.waitService.endNonBlockingPageWait();
           this.isLoading = false;
@@ -254,6 +265,12 @@ export class EditEntryComponent implements OnInit {
         this.waitService.endNonBlockingPageWait();
         this.isLoading = false;
       });
+  }
+
+  ngOnDestroy(): void {
+    if (this.championshipLockInterval) {
+      clearInterval(this.championshipLockInterval);
+    }
   }
 
   private setPlayoffDiagnostic(year: number): void {
@@ -357,6 +374,44 @@ export class EditEntryComponent implements OnInit {
       school2: this.playoffPick?.school2_id || 0,
       champion: this.playoffPick?.champion_school_id || 0,
     }, { emitEvent: false });
+  }
+
+  private updateChampionshipSelectionLock(): void {
+    this.championshipSelectionsLocked = this.games
+      .filter((game) => this.isCfpFirstRoundGame(game))
+      .some(
+        (game) =>
+          !!game.GameTime && Date.now() >= game.GameTime.getTime()
+      );
+
+    const controls = [
+      this.playoffForm.get('school1'),
+      this.playoffForm.get('school2'),
+      this.playoffForm.get('champion'),
+    ];
+
+    controls.forEach((control) => {
+      if (!control) {
+        return;
+      }
+
+      if (this.championshipSelectionsLocked) {
+        control.disable({ emitEvent: false });
+      } else {
+        control.enable({ emitEvent: false });
+      }
+    });
+  }
+
+  private isCfpFirstRoundGame(game: Game): boolean {
+    const bowlName = this.bowls
+      .find((bowl) => String(bowl.id) === String(game.BowlID))
+      ?.name;
+
+    return (
+      bowlName?.trim().toLowerCase().replace(/\s+bowl$/, '') ===
+      'cfp first round'
+    );
   }
 
   /**
@@ -500,14 +555,15 @@ export class EditEntryComponent implements OnInit {
   }
 
   private getSelectedPlayoffPoints(): number {
+    const playoffValues = this.playoffForm.getRawValue();
     let points = 0;
-    if (this.playoffForm.value.school1) {
+    if (playoffValues.school1) {
       points += 2;
     }
-    if (this.playoffForm.value.school2) {
+    if (playoffValues.school2) {
       points += 2;
     }
-    if (this.playoffForm.value.champion) {
+    if (playoffValues.champion) {
       points += 5;
     }
     return points;
@@ -586,6 +642,14 @@ export class EditEntryComponent implements OnInit {
     if (this.entryNameControl.invalid || !this.entryNameControl.value.trim()) {
       this.entryNameControl.markAsTouched();
       this.handleError('Please enter an entry name before saving.');
+      return;
+    }
+
+    this.updateChampionshipSelectionLock();
+    if (this.championshipSelectionsLocked && this.hasPlayoffPicksChanged()) {
+      this.handleError(
+        'Championship and national champion selections are locked because a CFP First Round game has started.'
+      );
       return;
     }
 
@@ -709,6 +773,14 @@ export class EditEntryComponent implements OnInit {
     }
 
     const picksFromForm = this.pickFormArray.getRawValue() as PickModel[];
+    this.updateChampionshipSelectionLock();
+
+    if (this.championshipSelectionsLocked && this.hasPlayoffPicksChanged()) {
+      this.handleError(
+        'Championship and national champion selections are locked because a CFP First Round game has started.'
+      );
+      return;
+    }
 
     this.isSaving = true;
     this.showError = false;
@@ -813,6 +885,7 @@ export class EditEntryComponent implements OnInit {
       return;
     }
 
+    const playoffValues = this.playoffForm.getRawValue();
     const originalSchool1 = this.getPlayoffSchoolName(
       this.playoffPick?.school1_id
     );
@@ -820,22 +893,22 @@ export class EditEntryComponent implements OnInit {
       this.playoffPick?.school2_id
     );
     const currentSchool1 = this.getPlayoffSchoolName(
-      Number(this.playoffForm.value.school1)
+      Number(playoffValues.school1)
     );
     const currentSchool2 = this.getPlayoffSchoolName(
-      Number(this.playoffForm.value.school2)
+      Number(playoffValues.school2)
     );
     const originalChampion = this.getPlayoffSchoolName(
       this.playoffPick?.champion_school_id
     );
     const currentChampion = this.getPlayoffSchoolName(
-      Number(this.playoffForm.value.champion)
+      Number(playoffValues.champion)
     );
 
     if (
-      Number(this.playoffForm.value.school1) !==
+      Number(playoffValues.school1) !==
         (this.playoffPick?.school1_id || 0) ||
-      Number(this.playoffForm.value.school2) !==
+      Number(playoffValues.school2) !==
         (this.playoffPick?.school2_id || 0)
     ) {
       changes.push({
@@ -849,7 +922,7 @@ export class EditEntryComponent implements OnInit {
     }
 
     if (
-      Number(this.playoffForm.value.champion) !==
+      Number(playoffValues.champion) !==
       (this.playoffPick?.champion_school_id || 0)
     ) {
       changes.push({
@@ -866,9 +939,15 @@ export class EditEntryComponent implements OnInit {
   }
 
   private savePlayoffPicksIfChanged(): Observable<unknown> {
-    const school1Id = Number(this.playoffForm.value.school1);
-    const school2Id = Number(this.playoffForm.value.school2);
-    const championId = Number(this.playoffForm.value.champion);
+    this.updateChampionshipSelectionLock();
+    if (this.championshipSelectionsLocked) {
+      return of(null);
+    }
+
+    const playoffValues = this.playoffForm.getRawValue();
+    const school1Id = Number(playoffValues.school1);
+    const school2Id = Number(playoffValues.school2);
+    const championId = Number(playoffValues.champion);
 
     if (!school1Id || !school2Id || !championId || !this.hasPlayoffPicksChanged()) {
       return of(null);
@@ -888,10 +967,11 @@ export class EditEntryComponent implements OnInit {
   }
 
   private hasPlayoffPicksChanged(): boolean {
+    const playoffValues = this.playoffForm.getRawValue();
     return (
-      Number(this.playoffForm.value.school1) !== (this.playoffPick?.school1_id || 0) ||
-      Number(this.playoffForm.value.school2) !== (this.playoffPick?.school2_id || 0) ||
-      Number(this.playoffForm.value.champion) !==
+      Number(playoffValues.school1) !== (this.playoffPick?.school1_id || 0) ||
+      Number(playoffValues.school2) !== (this.playoffPick?.school2_id || 0) ||
+      Number(playoffValues.champion) !==
         (this.playoffPick?.champion_school_id || 0)
     );
   }
